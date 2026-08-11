@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://presupuestospro.local/contracts/backup-schema.json",
+  "title": "Archivo de copia de seguridad de PresupuestosPro",
+  "description": "Formato del archivo que produce Exportar y que acepta Importar (FR-035 a FR-038).",
+  "type": "object",
+  "required": ["formato", "version", "datos"],
+  "additionalProperties": false,
+  "properties": {
+    "formato": { "const": "presupuestospro-copia" },
+    "version": { "type": "integer", "enum": [1] },
+    "exportadoEl": { "$ref": "#/$defs/fecha" },
+    "logo": {
+      "type": "string",
+      "description": "Logo del freelancer como data URL. Ausente o vacío si no hay logo.",
+      "pattern": "^(data:image/(png|jpeg|webp);base64,.+)?$"
+    },
+    "datos": {
+      "type": "object",
+      "required": ["perfil", "catalogo", "presupuestos", "contadores"],
+      "additionalProperties": false,
+      "properties": {
+        "perfil": { "$ref": "#/$defs/perfil" },
+        "catalogo": { "type": "array", "items": { "$ref": "#/$defs/servicio" } },
+        "presupuestos": { "type": "array", "items": { "$ref": "#/$defs/presupuesto" } },
+        "contadores": {
+          "type": "object",
+          "description": "Último número consumido por año natural. Eliminar un presupuesto no lo decrementa.",
+          "patternProperties": { "^[0-9]{4}$": { "type": "integer", "minimum": 0 } },
+          "additionalProperties": false
+        }
+      }
+    }
+  },
+  "$defs": {
+    "fecha": {
+      "type": "string",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$",
+      "description": "Fecha en formato AAAA-MM-DD. Se muestra al usuario como DD/MM/AAAA."
+    },
+    "centimos": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "Importe en centimos enteros. 150000 = 1.500,00 EUR."
+    },
+    "perfil": {
+      "type": "object",
+      "required": ["nombre", "nif", "irpfAplica", "irpfTipo"],
+      "additionalProperties": false,
+      "properties": {
+        "nombre": { "type": "string" },
+        "nif": { "type": "string" },
+        "email": { "type": "string" },
+        "telefono": { "type": "string" },
+        "direccion": { "type": "string" },
+        "irpfAplica": { "type": "boolean" },
+        "irpfTipo": { "type": "integer", "enum": [15, 7] }
+      }
+    },
+    "servicio": {
+      "type": "object",
+      "required": ["id", "nombre", "precioCents"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "nombre": { "type": "string", "minLength": 1 },
+        "precioCents": { "$ref": "#/$defs/centimos" }
+      }
+    },
+    "cliente": {
+      "type": "object",
+      "required": ["nombre", "tipo"],
+      "additionalProperties": false,
+      "properties": {
+        "nombre": { "type": "string", "minLength": 1 },
+        "tipo": { "type": "string", "enum": ["empresa", "particular"] },
+        "nif": {
+          "type": "string",
+          "description": "Obligatorio para descargar el PDF cuando tipo es empresa (FR-007a)."
+        },
+        "direccion": { "type": "string" }
+      }
+    },
+    "linea": {
+      "type": "object",
+      "required": ["id", "descripcion", "cantidad", "precioUnitarioCents"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "descripcion": { "type": "string", "minLength": 1 },
+        "cantidad": { "type": "number", "exclusiveMinimum": 0 },
+        "precioUnitarioCents": { "$ref": "#/$defs/centimos" }
+      }
+    },
+    "presupuesto": {
+      "type": "object",
+      "required": ["id", "numero", "fechaEmision", "cliente", "lineas", "tipoIva", "irpfAplica", "irpfTipo"],
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string", "minLength": 1 },
+        "numero": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{3,}$" },
+        "fechaEmision": { "$ref": "#/$defs/fecha" },
+        "cliente": { "$ref": "#/$defs/cliente" },
+        "lineas": { "type": "array", "items": { "$ref": "#/$defs/linea" } },
+        "tipoIva": { "type": "integer", "enum": [21, 10, 4, 0] },
+        "irpfAplica": { "type": "boolean" },
+        "irpfTipo": { "type": "integer", "enum": [15, 7] }
+      }
+    }
+  }
+}

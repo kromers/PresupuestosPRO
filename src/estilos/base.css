@@ -1,0 +1,356 @@
+/* Base móvil primero: primero se diseña para el teléfono y después se amplía.
+   Este archivo NO declara ningún valor: todo viene de tema.css (FR-018). */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--fondo);
+  color: var(--tinta);
+  font-family: var(--familia);
+  /* Nunca por debajo de 16px: iOS amplía la página al enfocar un campo menor,
+     y eso rompería el «sin desplazamiento horizontal» del SC-008. */
+  font-size: var(--texto-base);
+  line-height: 1.5;
+  overflow-x: hidden; /* la página nunca se desplaza en horizontal */
+}
+
+/* ---------- Jerarquía de títulos (FR-022) ----------
+   Se distingue por tamaño Y grosor, no solo por color: título de página >
+   título de sección > texto corriente, con diferencia visible sin comparar uno
+   al lado del otro. Una sola h1 por pantalla. */
+
+h1,
+h2,
+h3 {
+  line-height: 1.25;
+  margin: 0 0 var(--espacio-3);
+}
+
+h1 {
+  font-size: var(--texto-titulo);
+  font-weight: var(--peso-fuerte);
+  color: var(--tinta);
+}
+
+h2,
+h3 {
+  font-size: var(--texto-seccion);
+  font-weight: var(--peso-medio);
+}
+
+a {
+  color: var(--marca);
+  transition: color var(--transicion);
+}
+
+/* Contorno de foco visible en todo lo enfocable, sin excepción (FR-029a). */
+:focus-visible {
+  outline: 2px solid var(--marca);
+  outline-offset: 1px;
+}
+
+/**
+ * Texto que solo oye un lector de pantalla.
+ *
+ * Sirve para dar contexto que la vista ya obtiene de la posición o del color
+ * —«Situación: Caducado»— sin repetirlo en pantalla (FR-029c). No usa
+ * `display: none` a propósito: eso lo esconde también del lector.
+ */
+.visualmenteOculto {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Estructura ---------- */
+
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Ancho máximo de 880px y los dos puntos de corte de pantallas.css son los que
+   la aplicación ya tenía: se conservan sin añadir ninguno nuevo (FR-027a). */
+.app__contenido {
+  flex: 1;
+  width: 100%;
+  max-width: 880px;
+  margin: 0 auto;
+  padding: var(--espacio-4);
+  animation: aparecer var(--aparicion);
+}
+
+/* Aparición del contenido al cambiar de sección (FR-021a). Solo opacidad: un
+   desplazamiento provocaría saltos de maquetación. La anula por completo el
+   bloque de movimiento reducido de tema.css. */
+@keyframes aparecer {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.cabecera {
+  background: var(--papel);
+  border-bottom: 1px solid var(--borde);
+  box-shadow: 0 1px 3px var(--sombra);
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+/* A 360px la fila se parte en dos: dos filas de 44px más 8px de relleno propio
+   son 96px, el tope del FR-017a. Por eso el relleno vertical es de 4px y no
+   más: el contenido tiene que seguir asomando bajo la barra. */
+.cabecera__interior {
+  max-width: 880px;
+  margin: 0 auto;
+  padding: var(--espacio-1) var(--espacio-4);
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+  flex-wrap: wrap;
+}
+
+.cabecera__marca {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  font-weight: var(--peso-fuerte);
+  color: var(--marca);
+  text-decoration: none;
+  margin-right: auto;
+  font-size: var(--texto-seccion);
+  transition: color var(--transicion);
+}
+
+.cabecera__marca:hover {
+  color: var(--marca-oscura);
+}
+
+.navegacion {
+  display: flex;
+  gap: var(--espacio-1);
+}
+
+.navegacion__enlace {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--toque);
+  padding: 0 var(--espacio-3);
+  border-radius: var(--radio);
+  color: var(--tinta-suave);
+  text-decoration: none;
+  font-weight: var(--peso-medio);
+  transition:
+    background-color var(--transicion),
+    color var(--transicion);
+}
+
+.navegacion__enlace:hover {
+  background: var(--fondo);
+  color: var(--tinta);
+}
+
+/* El texto de la sección actual usa --papel a propósito: en tema claro es
+   blanco sobre azul oscuro (6,70:1) y en tema oscuro es gris oscuro sobre azul
+   claro (6,66:1). Los dos tokens se invierten juntos, así que una sola regla
+   cumple el contraste en ambos temas sin gastar un token más (FR-019). */
+.navegacion__enlace--activo {
+  background: var(--marca);
+  color: var(--papel);
+}
+
+/* ---------- Botones ---------- */
+
+.boton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--toque);
+  padding: 0 var(--espacio-4);
+  border-radius: var(--radio);
+  border: 1px solid var(--borde-campo);
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: var(--texto-base);
+  font-family: inherit;
+  cursor: pointer;
+  transition:
+    background-color var(--transicion),
+    border-color var(--transicion),
+    color var(--transicion);
+}
+
+.boton:hover:not(:disabled) {
+  border-color: var(--marca);
+  color: var(--marca);
+}
+
+.boton:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.boton--principal {
+  background: var(--marca);
+  border-color: var(--marca);
+  color: var(--papel);
+  font-weight: var(--peso-medio);
+}
+
+.boton--principal:hover:not(:disabled) {
+  background: var(--marca-oscura);
+  border-color: var(--marca-oscura);
+  color: var(--papel);
+}
+
+.boton--peligro {
+  color: var(--peligro);
+  border-color: var(--peligro);
+}
+
+.boton--plano {
+  border-color: transparent;
+  background: transparent;
+}
+
+/* ---------- Campos ----------
+   Una sola disposición para las tres pantallas con formulario —editor,
+   catálogo y perfil—: etiqueta encima, campo, y debajo la ayuda o el error,
+   siempre con el mismo espaciado (FR-024). */
+
+.campo {
+  margin-bottom: var(--espacio-3);
+}
+
+.campo__etiqueta {
+  display: block;
+  font-size: var(--texto-menor);
+  font-weight: var(--peso-medio);
+  color: var(--tinta-suave);
+  margin-bottom: var(--espacio-1);
+}
+
+.campo__obligatorio {
+  color: var(--peligro);
+}
+
+.campo__control {
+  width: 100%;
+  min-height: var(--toque);
+  padding: var(--espacio-2) var(--espacio-3);
+  border: 1px solid var(--borde-campo);
+  border-radius: var(--radio);
+  background: var(--papel);
+  color: var(--tinta);
+  font-size: var(--texto-base);
+  font-family: inherit;
+  transition:
+    border-color var(--transicion),
+    box-shadow var(--transicion);
+}
+
+.campo__control:hover {
+  border-color: var(--marca);
+}
+
+/* El campo con error se distingue por su borde Y por el mensaje que lleva
+   debajo, no solo por el color (FR-029d). */
+.campo__control--error {
+  border-color: var(--peligro);
+}
+
+.campo__control--numero {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.campo__conUnidad {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
+}
+
+.campo__unidad {
+  color: var(--tinta-suave);
+}
+
+.campo__ayuda {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-menor);
+  color: var(--tinta-suave);
+}
+
+.campo__error {
+  margin: var(--espacio-1) 0 0;
+  font-size: var(--texto-menor);
+  font-weight: var(--peso-medio);
+  color: var(--peligro);
+}
+
+/* ---------- Avisos ---------- */
+
+.aviso {
+  border-radius: var(--radio);
+  padding: var(--espacio-3) var(--espacio-4);
+  margin-bottom: var(--espacio-4);
+  border: 1px solid;
+}
+
+.aviso--error {
+  border-color: var(--peligro);
+  color: var(--peligro);
+  background: color-mix(in srgb, var(--peligro) 8%, transparent);
+}
+
+.aviso--informacion {
+  border-color: var(--marca);
+  color: var(--tinta);
+  background: color-mix(in srgb, var(--marca) 8%, transparent);
+}
+
+.aviso__titulo {
+  margin: 0 0 var(--espacio-1);
+  font-weight: var(--peso-medio);
+}
+
+.aviso__lista {
+  margin: 0;
+  padding-left: var(--espacio-5);
+}
+
+/* ---------- Estado vacío ---------- */
+
+.estadoVacio {
+  background: var(--papel);
+  border: 1px dashed var(--borde);
+  border-radius: var(--radio);
+  padding: var(--espacio-6) var(--espacio-4);
+  text-align: center;
+}
+
+.estadoVacio__titulo {
+  margin-bottom: var(--espacio-2);
+}
+
+.estadoVacio__explicacion {
+  color: var(--tinta-suave);
+  margin: 0 auto var(--espacio-4);
+  max-width: 46ch;
+}
