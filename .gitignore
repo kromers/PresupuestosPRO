@@ -9,5 +9,6 @@ tsconfig.tsbuildinfo
 Thumbs.db
 .vscode/
 .idea/
+.claude/settings.local.json
 *.tmp
 *.swp
