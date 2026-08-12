@@ -8,6 +8,15 @@
 
 **Input**: User description: "Que el freelancer pueda llevarse TODOS sus presupuestos de una sola vez, en un único archivo comprimido .zip, como copia de seguridad y para archivarlos donde quiera. Un botón «Exportar todo (.zip)» en la lista de presupuestos que descarga un zip con un PDF por presupuesto y un único archivo de datos con toda la información."
 
+## Clarifications
+
+### Session 2026-08-12
+
+- Q: Si al preparar la copia falla la generación del PDF de un presupuesto concreto, ¿debe cancelarse la exportación entera o continuar con los demás? → A: Continuar. El zip se genera con los PDF que sí han salido y con el archivo de datos completo, y al terminar se avisa de cuáles no se pudieron incluir.
+- Q: Cuando el nombre de un cliente contiene caracteres que no se pueden usar en un nombre de archivo, ¿qué debe ocurrir exactamente con esos caracteres? → A: Sustituir cada carácter conflictivo (`/ \ : * ? " < > |`) por un guion, conservando tildes, «ñ», espacios y puntos. `Diseño/Web S.L.` → `Diseño-Web S.L.`
+- Q: ¿Cómo debe llamarse el archivo de datos que va dentro del zip? → A: `presupuestospro-copia-AAAA-MM-DD.json`, exactamente el mismo nombre y formato que la aplicación ya descarga por separado, para que sacarlo del zip y restaurarlo funcione sin cambio alguno.
+- Q: Mientras se prepara la copia, ¿qué debe ver exactamente el freelancer en pantalla? → A: Un contador concreto que avanza, «Preparando la copia… 12 de 50», con el botón deshabilitado mientras dura.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Llevarme todos mis presupuestos de una vez (Priority: P1)
@@ -37,8 +46,8 @@ datos. Entrega valor por sí sola: es la copia de seguridad completa.
    la fecha del día de la exportación.
 2. **Given** ese archivo descargado, **When** el freelancer lo descomprime con doble clic,
    **Then** ve exactamente tres archivos PDF —`2026-001 - Estudio García.pdf`,
-   `2026-002 - Panadería Luis.pdf` y el de "Diseño/Web S.L." con el nombre ya limpiado— más
-   un archivo de datos, y nada más.
+   `2026-002 - Panadería Luis.pdf` y `2026-003 - Diseño-Web S.L.pdf`— más un archivo de
+   datos, y nada más.
 3. **Given** un presupuesto cualquiera del zip, **When** el freelancer lo abre y lo compara
    con el PDF que descarga desde la app para ese mismo presupuesto, **Then** ambos
    documentos contienen los mismos datos, los mismos rótulos y los mismos importes,
@@ -89,14 +98,14 @@ funcionado ni lo pulse cinco veces seguidas.
 correcto con o sin ella. Es lo último que se puede recortar sin romper la promesa.
 
 **Independent Test**: Se puede probar con cincuenta presupuestos: pulsar el botón y
-comprobar que aparece una indicación de trabajo en curso, que el botón no admite un segundo
-clic mientras dura, y que al terminar se descarga un único zip.
+comprobar que aparece el contador «Preparando la copia… N de 50» avanzando, que el botón no
+admite un segundo clic mientras dura, y que al terminar se descarga un único zip.
 
 **Acceptance Scenarios**:
 
-1. **Given** un freelancer con cincuenta o más presupuestos, **When** pulsa **Exportar todo
-   (.zip)**, **Then** la aplicación muestra una indicación visible de que está preparando la
-   copia hasta que la descarga comienza.
+1. **Given** un freelancer con cincuenta presupuestos, **When** pulsa **Exportar todo
+   (.zip)**, **Then** la aplicación muestra «Preparando la copia… N de 50» con el número N
+   avanzando, y el botón queda deshabilitado hasta que la descarga comienza.
 2. **Given** una exportación en curso, **When** el freelancer vuelve a pulsar el botón,
    **Then** no se inicia una segunda exportación ni se descargan dos archivos.
 
@@ -107,10 +116,10 @@ clic mientras dura, y que al terminar se descarga un único zip.
 - **Sin presupuestos**: se avisa y no se descarga nada (User Story 2). No se genera nunca un
   zip sin PDF dentro.
 - **Nombre de cliente con caracteres conflictivos**: un cliente llamado "Diseño/Web S.L."
-  contiene una barra, que en muchos sistemas separa carpetas. El nombre del PDF dentro del
-  zip se limpia para que el archivo se pueda abrir en Windows, macOS y Linux sin romper el
-  comprimido y sin crear carpetas inesperadas. Las tildes y la "ñ" se conservan: forman
-  parte del nombre real del cliente.
+  contiene una barra, que en muchos sistemas separa carpetas. Esa barra —y el resto de
+  caracteres de FR-017— se sustituye por un guion, de modo que el PDF se llama
+  `2026-003 - Diseño-Web S.L.pdf` y el zip se abre en Windows, macOS y Linux sin romperse ni
+  crear carpetas inesperadas. La «ñ» y las tildes se conservan.
 - **Presupuesto sin cliente escrito todavía**: el PDF sigue incluyéndose y su nombre usa el
   número del presupuesto con un texto genérico en lugar del nombre del cliente, de modo que
   ningún presupuesto se queda fuera de la copia.
@@ -122,6 +131,10 @@ clic mientras dura, y que al terminar se descarga un único zip.
   presupuesto tiene un número distinto y el número va delante.
 - **Volumen alto (50+ presupuestos)**: la exportación tarda más, pero termina y produce un
   único archivo (User Story 3).
+- **Un presupuesto suelto no se puede convertir a PDF**: la exportación no se cancela. El zip
+  se entrega con el resto de los PDF y con el archivo de datos completo —donde ese
+  presupuesto sí figura íntegro—, y al terminar se avisa de qué números faltan, para que el
+  freelancer sepa que su copia está incompleta y no crea lo contrario.
 - **El freelancer cancela la descarga en el navegador**: la aplicación queda como estaba y
   puede volver a pulsar el botón sin efectos secundarios.
 
@@ -168,6 +181,11 @@ clic mientras dura, y que al terminar se descarga un único zip.
 - **FR-013**: El archivo de datos MUST usar el mismo formato de copia de seguridad que la
   aplicación ya sabe restaurar, para que una copia hecha con esta funcionalidad sirva el día
   de mañana para recuperar la aplicación.
+- **FR-013a**: Ese archivo MUST llamarse `presupuestospro-copia-AAAA-MM-DD.json`, con la
+  misma fecha de exportación que el zip que lo contiene. Es el mismo nombre y el mismo
+  contenido que la aplicación produce al descargar la copia de datos por separado: un
+  archivo extraído del zip MUST ser indistinguible de uno descargado suelto, y la
+  restauración ya existente MUST aceptarlo sin ninguna adaptación.
 - **FR-014**: El zip MUST NOT contener ningún archivo distinto de los PDF de los
   presupuestos y ese único archivo de datos.
 
@@ -178,9 +196,13 @@ clic mientras dura, y que al terminar se descarga un único zip.
   exportación hecha el 15/03/2026 produce `presupuestospro-copia-2026-03-15.zip`.
 - **FR-016**: Cada PDF dentro del zip MUST llamarse `«número» - «cliente».pdf`, con el
   número del presupuesto delante. Ejemplo: `2026-001 - Estudio García.pdf`.
-- **FR-017**: El nombre del cliente usado en el nombre del archivo MUST limpiarse de los
-  caracteres que impiden crear un archivo en los sistemas operativos habituales o que
-  crearían carpetas dentro del zip, conservando tildes, "ñ" y espacios.
+- **FR-017**: En el nombre del cliente usado para nombrar el archivo, el sistema MUST
+  sustituir por un **guion** (`-`) cada carácter que impida crear un archivo en los sistemas
+  operativos habituales o que crearía carpetas dentro del zip, en concreto:
+  `/`, `\`, `:`, `*`, `?`, `"`, `<`, `>` y `|`. Ejemplo: `Diseño/Web S.L.` produce
+  `2026-003 - Diseño-Web S.L.pdf`.
+- **FR-017a**: Las tildes, la «ñ», los espacios y los puntos MUST conservarse tal cual: forman
+  parte del nombre real del cliente y los tres sistemas operativos los admiten.
 - **FR-018**: Cuando un presupuesto no tenga nombre de cliente, el sistema MUST usar un
   nombre de archivo basado en el número del presupuesto y un texto genérico, de forma que
   ese presupuesto se incluya igualmente.
@@ -193,9 +215,17 @@ clic mientras dura, y que al terminar se descarga un único zip.
   pulsar el botón.
 - **FR-021**: Cuando no exista ningún presupuesto, el sistema MUST mostrar un aviso
   comprensible indicando que no hay nada que exportar y MUST NOT descargar ningún archivo.
-- **FR-022**: Si la exportación falla, el sistema MUST informar al freelancer con un mensaje
-  en su idioma y sin jerga técnica, y MUST NOT dejar la aplicación en un estado distinto del
-  inicial.
+- **FR-022**: Si falla la preparación del PDF de un presupuesto concreto, el sistema MUST
+  continuar con los demás y entregar igualmente el zip, en lugar de cancelar la exportación
+  completa.
+- **FR-022a**: En ese caso, el zip MUST seguir conteniendo el archivo de datos **completo**,
+  con todos los presupuestos: ningún dato del freelancer se pierde porque falte un PDF.
+- **FR-022b**: Al terminar una exportación con PDF fallidos, el sistema MUST avisar al
+  freelancer de que la copia está incompleta e identificar qué presupuestos no se pudieron
+  incluir, por su número.
+- **FR-022c**: Si la exportación falla por completo y no puede entregarse ningún archivo, el
+  sistema MUST informar con un mensaje en español y sin jerga técnica, y MUST NOT dejar la
+  aplicación en un estado distinto del inicial.
 - **FR-023**: El archivo MUST generarse y descargarse íntegramente en el ordenador del
   freelancer, sin enviar ningún dato a ningún servicio externo.
 - **FR-024**: Todos los textos visibles de esta funcionalidad (botón, aviso de lista vacía,
@@ -205,8 +235,11 @@ clic mientras dura, y que al terminar se descarga un único zip.
 
 - **FR-025**: La funcionalidad MUST producir un resultado correcto tanto con un solo
   presupuesto como con doscientos.
-- **FR-026**: Cuando la preparación de la copia no sea inmediata, el sistema MUST mostrar
-  una señal visible de que está trabajando hasta que la descarga comienza.
+- **FR-026**: Mientras prepara la copia, el sistema MUST mostrar un contador de avance con
+  el presupuesto en curso y el total, con el texto «Preparando la copia… N de M», y MUST
+  actualizarlo a medida que avanza.
+- **FR-026a**: El botón MUST quedar deshabilitado mientras dura la preparación, y MUST
+  recuperar su estado normal cuando la descarga comienza o cuando se produce un error.
 
 ### Key Entities
 
@@ -228,17 +261,20 @@ clic mientras dura, y que al terminar se descarga un único zip.
   obtiene **un** archivo `.zip` en su carpeta de descargas, con el nombre
   `presupuestospro-copia-AAAA-MM-DD.zip` y la fecha del día.
 - **SC-002**: Al descomprimir ese archivo aparecen exactamente **tres** PDF, nombrados
-  «número - cliente», y **un** archivo de datos: cuatro archivos, ni uno más.
+  «número - cliente», y **un** archivo `presupuestospro-copia-AAAA-MM-DD.json`: cuatro
+  archivos, ni uno más.
 - **SC-003**: Cualquier PDF tomado del zip coincide, dato a dato y al céntimo, con el PDF
   que la aplicación descarga para ese mismo presupuesto por separado. El ejemplo de control
   del producto cuadra dentro del zip: base 2.000,00 €, IVA (21 %) 420,00 €, retención
   (−15 %) −300,00 € y **total 2.120,00 €**.
 - **SC-004**: Con cero presupuestos, el 100 % de los intentos de exportación termina en un
   aviso en pantalla y en cero archivos descargados.
-- **SC-005**: Un cliente llamado "Diseño/Web S.L." produce un zip que se descomprime con
-  doble clic en Windows, macOS y Linux sin errores y sin generar carpetas inesperadas.
+- **SC-005**: Un cliente llamado "Diseño/Web S.L." produce dentro del zip un archivo llamado
+  exactamente `2026-003 - Diseño-Web S.L.pdf`, y el zip se descomprime con doble clic en
+  Windows, macOS y Linux sin errores y sin generar carpetas inesperadas.
 - **SC-006**: Con 50 presupuestos, la exportación termina en menos de 30 segundos y el
-  freelancer ve una señal de trabajo en curso durante toda la espera.
+  freelancer ve el contador «Preparando la copia… N de 50» avanzando durante toda la espera,
+  sin ningún tramo en que la pantalla parezca detenida.
 - **SC-007**: Tras exportar, la lista de presupuestos muestra el mismo número de
   presupuestos, con los mismos números e importes que antes de pulsar el botón: la
   exportación no altera ningún dato.
