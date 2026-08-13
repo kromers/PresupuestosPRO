@@ -30,6 +30,15 @@
   justify-content: flex-end;
 }
 
+/* El contador de la exportación comparte fila con los botones: se alinea con
+   ellos y no se lee como uno más. */
+.barraAcciones__avance {
+  align-self: center;
+  margin: 0;
+  color: var(--tinta-suave);
+  font-size: var(--texto-menor);
+}
+
 .rejilla {
   display: grid;
   gap: 0 var(--espacio-3);
