@@ -11,12 +11,22 @@ import { formatearEuros } from '../dominio/dinero';
 import { formatearFecha } from '../dominio/fechas';
 
 export function ListaPresupuestos() {
-  const { estado, logo, crearPresupuesto, eliminarPresupuesto, duplicarPresupuesto, reemplazarTodo } =
-    useAlmacen();
+  const {
+    estado,
+    logo,
+    crearPresupuesto,
+    eliminarPresupuesto,
+    duplicarPresupuesto,
+    reemplazarTodo,
+  } = useAlmacen();
   const navegar = useNavigate();
   const entradaArchivo = useRef<HTMLInputElement>(null);
   const [error, setError] = useState<string | null>(null);
   const [restaurado, setRestaurado] = useState(false);
+  const [exportando, setExportando] = useState(false);
+  const [fallidos, setFallidos] = useState<string[]>([]);
+  const [sinPresupuestos, setSinPresupuestos] = useState(false);
+  const [avance, setAvance] = useState<{ hechos: number; total: number } | null>(null);
 
   const nuevo = () => {
     const presupuesto = crearPresupuesto();
@@ -58,6 +68,51 @@ export function ListaPresupuestos() {
     setRestaurado(true);
   };
 
+  /**
+   * Empaqueta todos los presupuestos en un zip y lo descarga.
+   *
+   * El módulo entra por importación dinámica porque arrastra jsPDF y fflate,
+   * que juntos pesan más que la aplicación: con un import estático los
+   * cargaría todo el mundo al abrir la lista, exporte o no.
+   */
+  const exportarTodo = async () => {
+    setError(null);
+    setRestaurado(false);
+    setFallidos([]);
+    setSinPresupuestos(false);
+    setExportando(true);
+
+    try {
+      const { construirZip, descargarZip, SinPresupuestos } =
+        await import('../almacen/exportarZip');
+
+      try {
+        const resultado = await construirZip({
+          estado,
+          logo,
+          onProgreso: (hechos, total) => setAvance({ hechos, total }),
+        });
+        descargarZip(resultado);
+        setFallidos(resultado.fallidos);
+      } catch (fallo) {
+        // No tener presupuestos no es una avería: no se pinta como un error.
+        if (fallo instanceof SinPresupuestos) {
+          setSinPresupuestos(true);
+        } else {
+          throw fallo;
+        }
+      }
+    } catch {
+      // Lo que haya fallado por dentro no le sirve de nada al freelancer.
+      setError('No se ha podido preparar la copia. Vuelve a intentarlo dentro de un momento.');
+    } finally {
+      // Pase lo que pase, el botón vuelve y el contador se retira: la pantalla
+      // no puede quedarse bloqueada por un error (FR-026a).
+      setExportando(false);
+      setAvance(null);
+    }
+  };
+
   // Los más recientes arriba: es lo que se busca al abrir la aplicación.
   const presupuestos = [...estado.presupuestos].reverse();
 
@@ -68,7 +123,15 @@ export function ListaPresupuestos() {
           Nuevo presupuesto
         </Boton>
         <Boton onClick={() => descargarCopia(estado, logo)}>Exportar copia de seguridad</Boton>
+        <Boton onClick={() => void exportarTodo()} disabled={exportando}>
+          Exportar todo (.zip)
+        </Boton>
         <Boton onClick={() => entradaArchivo.current?.click()}>Importar copia</Boton>
+        {avance && (
+          <p className="barraAcciones__avance" role="status">
+            {`Preparando la copia… ${avance.hechos} de ${avance.total}`}
+          </p>
+        )}
         <input
           ref={entradaArchivo}
           type="file"
@@ -83,8 +146,27 @@ export function ListaPresupuestos() {
       </div>
 
       {error && <Aviso mensajes={[error]} />}
+      {sinPresupuestos && (
+        <Aviso
+          tono="informacion"
+          mensajes={[
+            'Todavía no tienes presupuestos que exportar. Crea el primero y vuelve a pulsar el botón.',
+          ]}
+        />
+      )}
+      {fallidos.length > 0 && (
+        <Aviso
+          titulo="Tu copia está incompleta"
+          mensajes={[
+            `No se han podido incluir estos presupuestos: ${fallidos.join(', ')}. Sus datos sí están en el archivo de copia, pero su PDF no.`,
+          ]}
+        />
+      )}
       {restaurado && (
-        <Aviso tono="informacion" mensajes={['Copia restaurada. Tus datos vuelven a estar aquí.']} />
+        <Aviso
+          tono="informacion"
+          mensajes={['Copia restaurada. Tus datos vuelven a estar aquí.']}
+        />
       )}
 
       <h1>Mis presupuestos</h1>

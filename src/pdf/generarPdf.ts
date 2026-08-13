@@ -41,7 +41,16 @@ interface Entrada {
   logo: string;
 }
 
-export async function generarPdf({ presupuesto, perfil, logo }: Entrada): Promise<void> {
+/**
+ * Único constructor del documento: todo el dibujo vive aquí.
+ *
+ * Descargarlo y empaquetarlo en un zip son dos maneras de sacar el resultado,
+ * no dos maneras de dibujarlo. Por eso el PDF que el freelancer encuentra
+ * dentro de la copia de seguridad cuadra al céntimo con el que descarga desde
+ * la pantalla del presupuesto: no hay un segundo sitio donde puedan divergir
+ * (decisión D2 de la spec 003).
+ */
+function construirDocumento({ presupuesto, perfil, logo }: Entrada): jsPDF {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' });
   doc.setFont('helvetica');
 
@@ -56,17 +65,22 @@ export async function generarPdf({ presupuesto, perfil, logo }: Entrada): Promis
   dibujarTotales(doc, presupuesto, y, tema);
   dibujarPie(doc, tema);
 
-  doc.save(`Presupuesto-${presupuesto.numero}.pdf`);
+  return doc;
+}
+
+/** Descarga el PDF de un presupuesto. */
+export async function generarPdf(entrada: Entrada): Promise<void> {
+  construirDocumento(entrada).save(`Presupuesto-${entrada.presupuesto.numero}.pdf`);
+}
+
+/** Devuelve los bytes del mismo documento, sin descargar nada. */
+export async function bytesPdf(entrada: Entrada): Promise<Uint8Array> {
+  return new Uint8Array(construirDocumento(entrada).output('arraybuffer'));
 }
 
 type Tema = ReturnType<typeof temaPdf>;
 
-function dibujarCabecera(
-  doc: jsPDF,
-  presupuesto: Presupuesto,
-  logo: string,
-  tema: Tema,
-): number {
+function dibujarCabecera(doc: jsPDF, presupuesto: Presupuesto, logo: string, tema: Tema): number {
   let yIzquierda = MARGEN;
 
   if (logo) {
