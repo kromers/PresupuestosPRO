@@ -4,7 +4,7 @@
 
 **Created**: 2026-08-12
 
-**Status**: Draft
+**Status**: Publicada
 
 **Input**: User description: "Que el freelancer pueda llevarse TODOS sus presupuestos de una sola vez, en un único archivo comprimido .zip, como copia de seguridad y para archivarlos donde quiera. Un botón «Exportar todo (.zip)» en la lista de presupuestos que descarga un zip con un PDF por presupuesto y un único archivo de datos con toda la información."
 

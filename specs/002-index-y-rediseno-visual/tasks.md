@@ -30,7 +30,7 @@ description: "Task list for 002-index-y-rediseno-visual"
 
 **Purpose**: capturar el estado de partida antes de tocar nada. Sin esto no hay forma de demostrar después que el PDF no ha perdido datos.
 
-- [ ] T001 Generar el **PDF de referencia** siguiendo el apartado «Antes de empezar» de `specs/002-index-y-rediseno-visual/quickstart.md` —perfil completo con logo, cliente empresa/autónomo, tres líneas (una con cantidad decimal), IVA 21 % y retención activada— y guardarlo como `referencia.pdf` **fuera del repositorio, junto a una copia intacta de `src/pdf/generarPdf.ts`**. Como el proyecto no tiene control de versiones, esa copia es lo único que permite regenerar la referencia si se pierde (FR-037, FR-037a)
+- [X] T001 Generar el **PDF de referencia** siguiendo el apartado «Antes de empezar» de `specs/002-index-y-rediseno-visual/quickstart.md` —perfil completo con logo, cliente empresa/autónomo, tres líneas (una con cantidad decimal), IVA 21 % y retención activada— y guardarlo como `referencia.pdf` **fuera del repositorio, junto a una copia intacta de `src/pdf/generarPdf.ts`**. Como el proyecto no tiene control de versiones, esa copia es lo único que permite regenerar la referencia si se pierde (FR-037, FR-037a)
 - [X] T002 Ejecutar `npm test` y anotar el resultado como línea base: debe estar en verde antes de empezar
 - [X] T003 [P] Inventariar en `src/estilos/base.css` y `src/estilos/pantallas.css` el estado de partida y anotarlo **en el mensaje del commit de T004**, no en un archivo nuevo: los colores actuales, los tamaños de texto actuales (hoy son 8) y las tres medidas de anchura que T032 debe conservar intactas —el `max-width: 880px` de `base.css` y los dos puntos de corte `min-width: 600px` y `min-width: 720px` de `pantallas.css`. La lista de tamaños la consume T028 para saber qué tamaño viejo sustituye a cuál de los 5 del FR-020
 
@@ -79,7 +79,7 @@ description: "Task list for 002-index-y-rediseno-visual"
 - [X] T020 [US1] Añadir a `src/estilos/pantallas.css` los estilos de la página de inicio: acción principal destacada, tarjetas de acceso y bloque de resumen, todo con tokens de `tema.css`
 - [X] T021 [US1] Garantizar el recorrido por teclado de la portada y de la barra en `src/App.tsx`, `src/pantallas/Inicio.tsx` y `src/estilos/base.css`: todos los destinos alcanzables con tabulador y contorno de foco visible en `--marca` (FR-029a, FR-029b)
 - [X] T022 [US1] Marcar la sección actual de la barra de forma que un lector de pantalla la anuncie, no solo por color, en `src/App.tsx` (FR-029c)
-- [ ] T023 [US1] Ejecutar `npm test` y recorrer las comprobaciones **B1–B19** de `specs/002-index-y-rediseno-visual/quickstart.md`, incluidas B14–B15 (la acción «Nuevo presupuesto» crea igual que desde la lista), B16 (singular), B17 (a 360 × 640 px todo se ve sin rodar la página, SC-001), **B18** (los recuentos a cero siguen visibles) y **B19** (la portada no avisa del perfil incompleto)
+- [X] T023 [US1] Ejecutar `npm test` y recorrer las comprobaciones **B1–B19** de `specs/002-index-y-rediseno-visual/quickstart.md`, incluidas B14–B15 (la acción «Nuevo presupuesto» crea igual que desde la lista), B16 (singular), B17 (a 360 × 640 px todo se ve sin rodar la página, SC-001), **B18** (los recuentos a cero siguen visibles) y **B19** (la portada no avisa del perfil incompleto)
 
 **Checkpoint**: la portada funciona, la barra lleva a todas partes en una pulsación y la batería sigue verde.
 
@@ -107,7 +107,7 @@ description: "Task list for 002-index-y-rediseno-visual"
 - [X] T037 [P] [US2] Aplicar el sistema visual a `src/pantallas/Catalogo.tsx` y sus estilos en `src/estilos/pantallas.css`
 - [X] T038 [P] [US2] Aplicar el sistema visual a `src/pantallas/Perfil.tsx` y sus estilos en `src/estilos/pantallas.css`
 - [X] T039 [US2] Aplicar el sistema visual a `src/pantallas/ListaPresupuestos.tsx` y `src/pantallas/EditorPresupuesto.tsx`, respetando el espaciado uniforme y las zonas pulsables de 44 px (FR-021, FR-027)
-- [ ] T040 [US2] Ejecutar `npm test` y recorrer las comprobaciones **C1–C7 y D1–D20** de `specs/002-index-y-rediseno-visual/quickstart.md`, incluidas D15–D16 (el Narrador anuncia el distintivo, la sección actual y el error asociado a su campo), **D17** (en monitor ancho el contenido queda centrado sin pasar de 880 px), **D18** (un texto de 120 caracteres se lee entero, sin puntos suspensivos), **D19** (las transiciones existen y ninguna pasa de 200 ms) y **D20** (con movimiento reducido no se mueve nada)
+- [X] T040 [US2] Ejecutar `npm test` y recorrer las comprobaciones **C1–C7 y D1–D20** de `specs/002-index-y-rediseno-visual/quickstart.md`, incluidas D15–D16 (el Narrador anuncia el distintivo, la sección actual y el error asociado a su campo), **D17** (en monitor ancho el contenido queda centrado sin pasar de 880 px), **D18** (un texto de 120 caracteres se lee entero, sin puntos suspensivos), **D19** (las transiciones existen y ninguna pasa de 200 ms) y **D20** (con movimiento reducido no se mueve nada)
 
 **Checkpoint**: la aplicación entera se ve como un producto, en tema claro y oscuro, sin desplazamiento horizontal a 360 px y sin movimiento cuando el usuario no lo quiere.
 
@@ -127,7 +127,7 @@ description: "Task list for 002-index-y-rediseno-visual"
 - [X] T046 [US3] Verificar en `src/pdf/generarPdf.ts` que los importes siguen formateándose con espacio normal y guion ASCII, para que acentos, «ñ» y «€» se impriman sin caracteres de sustitución (FR-036a)
 - [X] T047 [US3] Comprobar que `src/pdf/temaPdf.ts` devuelve **siempre** los valores claros aunque el aparato esté en tema oscuro, por estar los tokens `--pdf-*` fuera del bloque `prefers-color-scheme: dark` (FR-030a)
 - [X] T048 [US3] Comprobar en `src/pantallas/EditorPresupuesto.tsx` que las situaciones que hoy impiden generar el documento —presupuesto sin líneas, perfil incompleto— **siguen bloqueándose antes de generarlo** con la validación heredada `faltantesParaPdf`, con los mismos mensajes y en el mismo sitio. El rediseño **no** inventa ninguna presentación de esos casos dentro del PDF (FR-035b)
-- [ ] T049 [US3] Ejecutar `npm test` y recorrer las comprobaciones **E8–E18** de `specs/002-index-y-rediseno-visual/quickstart.md`
+- [X] T049 [US3] Ejecutar `npm test` y recorrer las comprobaciones **E8–E18** de `specs/002-index-y-rediseno-visual/quickstart.md`
 
 **Checkpoint**: el documento tiene la imagen de la aplicación. Falta demostrar que dice lo mismo (fase siguiente).
 
@@ -137,19 +137,19 @@ description: "Task list for 002-index-y-rediseno-visual"
 
 **Purpose**: demostrar la restricción rectora y cerrar las auditorías que atraviesan las tres historias.
 
-- [ ] T050 **Comparación del PDF contra la referencia**: abrir `referencia.pdf` junto al PDF nuevo del mismo presupuesto y repasar la lista fija E1–E7 de `specs/002-index-y-rediseno-visual/quickstart.md`. Cualquier diferencia que no sea de color, tipografía, espaciado o posición es un fallo bloqueante (FR-038, FR-039, FR-040, SC-006)
+- [X] T050 **Comparación del PDF contra la referencia**: abrir `referencia.pdf` junto al PDF nuevo del mismo presupuesto y repasar la lista fija E1–E7 de `specs/002-index-y-rediseno-visual/quickstart.md`. Cualquier diferencia que no sea de color, tipografía, espaciado o posición es un fallo bloqueante (FR-038, FR-039, FR-040, SC-006)
 - [X] T051 [P] **Auditoría de color**: buscar `#`, `rgb(` y `hsl(` en `src/estilos/base.css` y `src/estilos/pantallas.css`; el resultado debe ser cero —la sombra de las tarjetas es el token `--sombra` de `tema.css`—. En `src/pdf/*.ts` la única excepción admitida es el mapa `RESERVA` de `temaPdf.ts`, que `temaPdf.test.ts` vigila contra `tema.css`; cualquier otro color escrito a mano ahí es un fallo. Contar además los tokens de color de cada tema: **máximo doce** por tema de pantalla y **cuatro** `--pdf-*` (FR-018, FR-019, FR-019a, SC-004)
 - [X] T052 [P] **Auditoría de movimiento**: buscar `transition` y `animation` en `src/estilos/base.css` y `src/estilos/pantallas.css`; ninguna duración puede aparecer escrita suelta, todas deben venir de `--transicion` o `--aparicion`. Confirmar además que el bloque `prefers-reduced-motion` de `src/estilos/tema.css` sigue presente y que ninguna regla posterior lo pisa (FR-021a, FR-029e)
 - [X] T053 [P] **Auditoría de recorte de texto**: buscar `ellipsis`, `line-clamp` y `nowrap` en `src/estilos/base.css` y `src/estilos/pantallas.css`; el resultado debe ser cero sobre contenido escrito por el usuario (FR-023a, SC-008b)
-- [ ] T054 [P] **Auditoría de contraste**: pegar cada pareja de texto y fondo de `src/estilos/tema.css` en un comprobador gratuito y confirmar 4,5:1 y 3:1 en tema claro, oscuro y PDF, contra los valores de [contracts/sistema-visual.md](./contracts/sistema-visual.md). Los bordes decorativos (`--borde`) quedan exentos; los de control (`--borde-campo`) no (FR-028, SC-011a)
+- [X] T054 [P] **Auditoría de contraste**: pegar cada pareja de texto y fondo de `src/estilos/tema.css` en un comprobador gratuito y confirmar 4,5:1 y 3:1 en tema claro, oscuro y PDF, contra los valores de [contracts/sistema-visual.md](./contracts/sistema-visual.md). Los bordes decorativos (`--borde`) quedan exentos; los de control (`--borde-campo`) no (FR-028, SC-011a)
 - [X] T055 [P] **Auditoría tipográfica**: contar los tamaños distintos en `src/estilos/tema.css` (máximo 5) y confirmar que no se ha añadido ningún archivo de fuente al proyecto (SC-005, SC-005a)
-- [ ] T056 **Recorrido completo por teclado** de las cinco pantallas: todos los controles alcanzables, contorno de foco visible en cada uno, ninguno inaccesible sin ratón (FR-029b, SC-011b)
-- [ ] T057 **Comprobación a 360 px** de las cinco pantallas: cero desplazamiento horizontal y zonas pulsables de al menos 44 px (FR-027, SC-008)
-- [ ] T058 **Comprobación en pantalla ancha**: abrir la aplicación maximizada en un monitor ancho y recorrer las cinco pantallas; el contenido queda centrado sin pasar de 880 px y la disposición solo cambia en 600 px y 720 px (FR-027a, SC-008a)
-- [ ] T059 **Comprobación de no regresión de datos**: recorrer A1–A6 de `specs/002-index-y-rediseno-visual/quickstart.md`, incluida la importación de una copia exportada **antes** del rediseño (FR-002, SC-007)
+- [X] T056 **Recorrido completo por teclado** de las cinco pantallas: todos los controles alcanzables, contorno de foco visible en cada uno, ninguno inaccesible sin ratón (FR-029b, SC-011b)
+- [X] T057 **Comprobación a 360 px** de las cinco pantallas: cero desplazamiento horizontal y zonas pulsables de al menos 44 px (FR-027, SC-008)
+- [X] T058 **Comprobación en pantalla ancha**: abrir la aplicación maximizada en un monitor ancho y recorrer las cinco pantallas; el contenido queda centrado sin pasar de 880 px y la disposición solo cambia en 600 px y 720 px (FR-027a, SC-008a)
+- [X] T059 **Comprobación de no regresión de datos**: recorrer A1–A6 de `specs/002-index-y-rediseno-visual/quickstart.md`, incluida la importación de una copia exportada **antes** del rediseño (FR-002, SC-007)
 - [X] T060 Revisar el diff completo y confirmar que **ningún archivo bajo `src/dominio/` ni `src/almacen/` aparece tocado** y que `package.json` no ha cambiado (FR-001, FR-002, FR-005)
 - [X] T061 [P] Ejecutar `npm run lint` y `npm run build` y dejar ambos limpios
-- [ ] T062 Marcar en `specs/002-index-y-rediseno-visual/checklists/ux.md` los tres ítems de detalle de diseño que la implementación haya resuelto: CHK001 (qué contiene cada acceso), CHK003 (orden de las tres secciones) y CHK005 (textos de primeros pasos)
+- [X] T062 Marcar en `specs/002-index-y-rediseno-visual/checklists/ux.md` los tres ítems de detalle de diseño que la implementación haya resuelto: CHK001 (qué contiene cada acceso), CHK003 (orden de las tres secciones) y CHK005 (textos de primeros pasos)
 
 ---
 

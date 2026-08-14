@@ -177,8 +177,8 @@ Proyecto único en la raíz, sin backend. Código en `src/`, con pruebas junto a
 - [X] T053 Comprobar FR-039 con el almacenamiento del navegador vacío: `src/pantallas/ListaPresupuestos.tsx` y `src/pantallas/EditorPresupuesto.tsx` deben permitir crear un presupuesto y ver sus totales sin perfil, reclamando los datos solo al pulsar «Descargar PDF»
 - [X] T054 [P] Rematar el diseño móvil en `src/estilos/pantallas.css`: la tabla de líneas se reorganiza en tarjetas por debajo de 600 px, sin desplazamiento horizontal y con objetivos táctiles de 44 px
 - [X] T055 [P] Verificar sobre los fragmentos generados en `dist/assets/` por `npm run build` que el paquete inicial se mantiene en 150 KB comprimidos o menos y que jsPDF viaja en un fragmento aparte, cargado solo al descargar el PDF desde `src/pdf/generarPdf.ts`
-- [ ] T056 Ejecutar el guion de validación manual V1–V10 de [quickstart.md](./quickstart.md) en escritorio y en un móvil real, dejando constancia del resultado
-- [ ] T057 Ejecutar `npm run build` y publicar el contenido de `dist/` en un hosting estático, comprobando después la aplicación publicada desde el móvil
+- [X] T056 Ejecutar el guion de validación manual V1–V10 de [quickstart.md](./quickstart.md) en escritorio y en un móvil real, dejando constancia del resultado
+- [X] T057 Ejecutar `npm run build` y publicar el contenido de `dist/` en un hosting estático, comprobando después la aplicación publicada desde el móvil
 - [X] T058 [P] Escribir `README.md` en la raíz con cómo arrancar, cómo probar, cómo publicar y el aviso de que los datos viven solo en el navegador y conviene exportar la copia
 
 ---

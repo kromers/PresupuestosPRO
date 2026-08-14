@@ -4,7 +4,7 @@
 
 **Created**: 2026-08-05
 
-**Status**: Draft
+**Status**: Publicada
 
 **Input**: User description: "PresupuestosPro v0 — Herramienta para que un freelancer español cree presupuestos profesionales con su marca y los descargue en PDF para enviárselos a sus clientes, sin pelearse con Excel ni con plantillas. Incluye perfil con marca, catálogo de servicios, líneas de presupuesto, cálculo automático de base imponible / IVA / retención de IRPF / total, numeración anual AAAA-NNN, validez de 30 días, generación de PDF y persistencia local. Seis decisiones clarificadas con el solicitante: clientes por autocompletado (sin CRUD), tipo de IVA elegible por presupuesto (21/10/4/0 exento), IRPF configurado en el perfil y ajustable por presupuesto, presupuestos sin estados y siempre editables tras generar el PDF, lista de presupuestos con abrir/editar/eliminar/duplicar, y texto fijo automático 'Operación exenta de IVA' cuando el IVA es 0 %."
 
