@@ -15,6 +15,33 @@
 
 ---
 
+## Clarifications
+
+### Session 2026-08-19
+
+- Q: ¿Cuánto hay que implementar en cada una de las tres ramas antes de elegir la ganadora?
+  → A: **Las tres completas.** Cada rama es un frontend independiente e intercambiable: las
+  cinco pantallas y el PDF, con la funcionalidad y los datos guardados intactos, de modo que
+  cambiar de rama y recargar el navegador muestre exactamente los mismos presupuestos.
+- Q: ¿Se incrusta la tipografía Inter o se renuncia a ella y se usa la del sistema?
+  → A: **Se incrusta.** Inter variable, subset latino, servida desde el propio dominio.
+  Enmienda el FR-020a **solo en esta rama** y obliga a vigilar el presupuesto de 150 KB. Si
+  esta dirección no gana, la enmienda se va con ella. Comparar una dirección rebajada contra
+  dos completas invalidaría la comparación.
+- Q: ¿Qué política de iconos se aplica, y se aplica igual en las tres direcciones? → A:
+  **Icono acompañado siempre de su rótulo, con el mismo inventario y en los mismos sitios en
+  las tres.** Van dibujados en el marcado, sin archivo ni biblioteca externa. Lo único que
+  cambia entre direcciones es el trazo con que se dibujan, para que lo que se compare siga
+  siendo la dirección visual y no una decisión de producto distinta en cada rama.
+- Q: Cuando las tres ramas estén terminadas, ¿con qué criterio se elige la ganadora? → A:
+  **Con el mismo presupuesto de ejemplo en las tres**, comparando primero los tres PDF uno al
+  lado del otro y después las portadas y las listas con esos mismos datos. Decide el
+  propietario del producto. El protocolo completo está en
+  [README.md](./README.md#cómo-se-elige-la-ganadora), y funciona porque las tres ramas
+  comparten claves de `localStorage` y formato de lo guardado.
+
+---
+
 ## Objetivo
 
 Sustituir el sistema visual actual de PresupuestosPro por uno con voz propia, sin cambiar ni
@@ -102,6 +129,14 @@ está en la pantalla.
   contenido informativo no cambia en absoluto.**
 - **Los tres archivos de estilo** (`tema.css`, `base.css`, `pantallas.css`) y `temaPdf.ts`.
 
+**Esta rama es un frontend completo e intercambiable.** No es una maqueta ni una muestra
+parcial: al terminar, la aplicación funciona entera con esta dirección puesta, y se puede
+alternar con las ramas 004 y 005 sin más que cambiar de rama y recargar. La funcionalidad y
+los datos guardados son los mismos en las tres: las claves de `localStorage`
+(`presupuestospro.v1.datos` y `presupuestospro.v1.logo`) y el formato de lo que guardan **no
+cambian**, así que los presupuestos creados con una dirección se ven y se editan con las otras
+dos sin conversión ni pérdida.
+
 ## Reglas de diseño (tokens)
 
 Todo lo que sigue vive en `src/estilos/tema.css` y en ningún otro sitio (FR-018 vigente). Los
@@ -155,10 +190,19 @@ El PDF sigue saliendo **siempre en claro**, esté como esté el aparato del free
 
 ### Tipografía
 
-- `--familia`: `'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system, Roboto,
-  sans-serif`. **Una sola familia**, ya presente en el aparato; **no se incrusta ningún
-  archivo**. Ver la decisión abierta 1: la versión ideal de esta dirección pediría Inter, y
-  aquí se resuelve deliberadamente en contra.
+- `--familia`: `Inter, 'Segoe UI Variable Display', 'Segoe UI', system-ui, -apple-system,
+  sans-serif`. **Una sola familia**, y esta vez **sí se incrusta**: es la única de las tres
+  direcciones que lo hace, y la decisión está tomada a conciencia (ver Clarifications).
+  Condiciones de la incrustación, todas obligatorias:
+  - **Inter variable**, un solo archivo `.woff2`, con el eje de peso cubriendo 400–650.
+  - **Subset latino** (`latin` y `latin-ext`): el producto es solo para España, así que el
+    cirílico, el griego y el vietnamita sobran.
+  - **Servida desde el propio dominio**, nunca desde un CDN ni desde Google Fonts. La regla
+    de «cero recursos externos» sigue intacta: no se contacta con ningún tercero.
+  - **`font-display: swap`** y la cadena de reserva del sistema declarada, para que la
+    primera pintura no espere a la fuente.
+  - **Tope de 40 KB** para el archivo, y el presupuesto global de 150 KB comprimidos sigue
+    siendo el mismo: si no cabe, se recorta el subset, no el presupuesto.
 - **Cinco tamaños**: `--texto-titulo` 36 px · `--texto-destacado` 24 px ·
   `--texto-seccion` 20 px · `--texto-base` 16 px · `--texto-menor` 13 px. La progresión
   ronda el factor 1,4: cada peldaño se distingue del anterior sin ponerlos uno al lado del otro.
@@ -212,10 +256,29 @@ desplazamiento admitido en toda la aplicación, y nunca afecta a un importe ni a
 - **Distintivo como píldora** con fondo tenue de su propio color y texto del color pleno, en
   vez de contorno. Debe cumplir el listón de contraste igual que ahora (FR-028b).
 - **Tarjetas de acceso de la portada**: dejan de ser tres bloques de texto plano. Cada una
-  lleva un icono dibujado en línea (SVG en el marcado, **sin archivo externo**) y una
-  jerarquía interna de título y descripción con el aire de la nueva escala.
+  lleva su icono y una jerarquía interna de título y descripción con el aire de la nueva escala.
 - **Resumen de actividad**: las cifras suben a 24 px y **pierden el color** cuando valen cero.
   Un cero nunca se pinta de color de alerta.
+
+### Iconografía (política común a las tres direcciones)
+
+Decidida el 2026-08-19 y **idéntica en las ramas 004, 005 y 006**, para que lo que se compare
+entre ellas sea la dirección visual y no una decisión de producto distinta en cada una:
+
+- **Todo icono va acompañado de su rótulo de texto**; nunca lo sustituye. Ni en la lista, ni
+  en la barra de acciones, ni en móvil.
+- **Dibujados en línea en el marcado** (SVG), heredando el color del texto. Sin archivo, sin
+  biblioteca y sin fuente de iconos: la regla de cero recursos externos no se toca. Tampoco
+  vale resolverlos con la tipografía incrustada.
+- **Ocultos al lector de pantalla** (`aria-hidden`), porque el rótulo ya dice lo que hacen y
+  leerlo dos veces estorba.
+- **Tamaño**: 16 px junto a texto de 14 a 16 px; 20 px en las tarjetas de acceso de la portada.
+- **Inventario cerrado de catorce, ni uno más**: Abrir, Duplicar, Eliminar, Nuevo presupuesto,
+  Descargar PDF, Exportar todo (.zip), Exportar copia de seguridad, Importar copia, Añadir
+  línea, Presupuestos, Catálogo, Perfil, aviso de error y aviso de información.
+- **Cada dirección los dibuja con su propio trazo**, y ahí sí se diferencian. En esta:
+  **trazo redondeado de 1,75 px con remates y uniones redondos**, a juego con el radio de
+  12 px y la píldora del distintivo.
 
 ## Enmiendas a la spec 002
 
@@ -223,18 +286,20 @@ Esta feature **enmienda** los siguientes requisitos. La spec debe recogerlo expr
 
 | Requisito | Hoy | Queda |
 |---|---|---|
+| FR-020a | «El sistema MUST NOT incorporar ningún archivo de tipografía al proyecto» | **Se incorpora uno y solo uno**: Inter variable, subset latino, ≤ 40 KB, servida desde el propio dominio y con reserva del sistema declarada. Sigue sin contactarse con ningún tercero y el presupuesto de 150 KB no se toca. La enmienda es **exclusiva de esta rama**: si esta dirección no se fusiona, decae con ella |
 | FR-021 | Escala de espaciado usada hasta 32 px | Escala de **ocho pasos hasta 64 px**, con ritmo mínimo entre bloques |
 | FR-021a | Ninguna animación de desplazamiento | Se admite **un único** desplazamiento de 1 px al sobrevolar una tarjeta o una fila. Sigue sin animarse ningún importe ni recuento, y `prefers-reduced-motion` lo suprime |
 | FR-027a | Ancho máximo de **880 px** | Ancho máximo de **960 px**, para que el aire nuevo no se coma el ancho útil. **No se añade ningún punto de corte**: los dos existentes (600 px y 720 px) siguen siendo los únicos |
 
 **No se enmiendan** y siguen vigentes tal cual: FR-018 (definición única), FR-019 y FR-019a
-(topes de 12 y 4 colores), FR-020 y FR-020a (**una sola familia, del sistema, sin incrustar
-nada**; cinco tamaños y tres grosores), FR-022 (jerarquía por tamaño y grosor), FR-023 y
-FR-023a, FR-024, FR-025, FR-026 a FR-026d, FR-027, FR-028 a FR-028c, FR-029 a FR-029e,
-FR-030a y FR-031.
+(topes de 12 y 4 colores), FR-020 (**una sola familia**, cinco tamaños y tres grosores),
+FR-022 (jerarquía por tamaño y grosor), FR-023 y FR-023a, FR-024, FR-025, FR-026 a FR-026d,
+FR-027, FR-028 a FR-028c, FR-029 a FR-029e, FR-030a y FR-031.
 
-Es la dirección que **menos requisitos enmienda de las tres**, y ese es un argumento a su
-favor que conviene tener presente al comparar.
+Con la incrustación de Inter resuelta, esta dirección enmienda **cuatro** requisitos: más que
+la 004 (tres) y bastante menos que la 005 (seis). La enmienda al FR-020a es la única de las
+tres pre-especificaciones que toca la regla de «cero recursos propios», y por eso queda
+acotada por escrito a esta rama.
 
 ## Invariantes que no se tocan
 
@@ -273,8 +338,10 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
   queda deshabilitado y su rótulo cambia a «Exportando… N de M» hasta que acaba.
 - **CA-12** · Todo botón, enlace y campo cambia visiblemente al **pulsarlo** (no solo al
   sobrevolarlo), y muestra contorno de foco al llegar con el tabulador.
-- **CA-13** · Las tres tarjetas de acceso de la portada llevan icono, y el icono **no**
-  sustituye a ningún texto.
+- **CA-13** · Recorridas las cinco pantallas, **ningún icono aparece sin su rótulo de texto al
+  lado**, tampoco a 360 px de ancho. Las tres tarjetas de acceso de la portada llevan el suyo.
+- **CA-13a** · Los iconos usados son los **catorce** del inventario y ninguno más, y son los
+  mismos catorce que en las ramas 004 y 005.
 - **CA-14** · Abierto el PDF junto al de referencia guardado antes de empezar, **los doce datos
   coinciden**: número, fecha de emisión, fecha de caducidad, datos del freelancer, datos del
   cliente, cada línea con cantidad y precio, base imponible, IVA, retención y total.
@@ -290,10 +357,20 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
 - **CA-19** · Con el movimiento reducido activado en el sistema, no queda ninguna transición,
   ninguna aparición **y ningún desplazamiento al sobrevolar**.
 - **CA-20** · Con la pestaña de Red del navegador abierta y filtrando por fuentes, la carga de
-  la aplicación **no** solicita ningún archivo de tipografía.
-- **CA-21** · `npm run build` deja el paquete inicial en **150 KB comprimidos o menos**.
+  la aplicación solicita **exactamente un** archivo `.woff2`, **servido desde el mismo dominio
+  que la aplicación** y de **40 KB o menos**. No hay ninguna petición a Google Fonts ni a
+  ningún otro tercero, ni durante la carga ni después.
+- **CA-20a** · Con la red cortada a mitad de carga —o antes de que llegue la fuente—, el texto
+  se ve igualmente con la tipografía del sistema: la página nunca se queda en blanco esperando.
+- **CA-21** · `npm run build` deja el paquete inicial en **150 KB comprimidos o menos**,
+  **contando el `.woff2`**.
 - **CA-22** · `npm test` pasa entero y `src/pantallas/flujos.test.tsx` **no ha sido modificado**
   por esta feature. (archivo)
+- **CA-23** · Creado un presupuesto en esta rama, al cambiar a `004-direccion-despacho` o a
+  `005-direccion-terminal`, reconstruir y recargar el navegador, **el presupuesto sigue ahí**
+  con su número, su cliente y sus importes intactos. Y al volver, también.
+- **CA-24** · Las cinco pantallas están rediseñadas y son utilizables: portada, lista, editor,
+  catálogo y perfil. Ninguna se ha quedado con el aspecto anterior.
 
 ## Fuera de alcance
 
@@ -304,8 +381,11 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
 - Los estados Borrador, Enviado, Aceptado y Rechazado, y cualquier campo de estado guardado:
   la spec 001 (FR-032) los excluyó y esta feature no lo enmienda.
 - La sección «Clientes»: excluida en la spec 001 (FR-008), sigue excluida.
-- **Incrustar la tipografía Inter** o cualquier otro archivo de fuente. Ver la decisión
-  abierta 1.
+- **Cualquier archivo de tipografía que no sea el único `.woff2` de Inter** autorizado en las
+  reglas de diseño: ni una segunda familia, ni pesos estáticos sueltos, ni fuentes de iconos,
+  ni subsets adicionales de alfabetos que el producto no usa.
+- **Servir la fuente desde un tercero** (Google Fonts, CDN o similar), aunque sea más cómodo.
+- **Incrustar tipografías en el PDF**: el documento se queda con las que jsPDF trae de serie.
 - Iconos como archivo o biblioteca externa, ilustraciones, degradados, imágenes decorativas y
   cualquier recurso servido desde fuera. Los iconos permitidos van dibujados en el marcado.
 - Selector de tema claro/oscuro dentro de la aplicación (FR-028c).
@@ -317,14 +397,8 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
 
 ## Decisiones abiertas para `/speckit.clarify`
 
-1. **La tipografía es la decisión que define esta dirección.** Su versión de referencia
-   —Stripe, Notion Calendar— descansa en un grotesco variable tipo Inter, y este documento
-   resuelve **no incrustarlo**: rompería el FR-020a, añadiría unos 40 KB al presupuesto de
-   150 KB y metería el primer recurso propio del proyecto. La consecuencia asumida es que en
-   Windows la dirección se verá bien (Segoe UI Variable es un grotesco variable de calidad) y
-   en Linux y Android bastante más floja. **Si esta dirección se elige, hay que confirmar esta
-   renuncia antes de planificar**: es la única de las tres cuya calidad depende de una fuente
-   que el proyecto no puede servir.
+1. ~~**La tipografía**: ¿se incrusta Inter o se renuncia a ella?~~ **Resuelta el 2026-08-19:
+   se incrusta**, con las cinco condiciones que fijan las reglas de diseño. Ver Clarifications.
 2. **Ancho de 960 px** frente a los 880 px de hoy: es una enmienda pequeña pero real al
    FR-027a. ¿Se acepta o el aire nuevo se compensa recortando el relleno interior?
 3. **Radio de 12 px en botones de 48 px**: puede leerse como blando en el editor, donde hay
@@ -340,8 +414,15 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
   «parecer de 2026» de la forma más literal y por eso mismo es la más sustituible: dentro de
   tres años será reconocible como «diseño de 2026», mientras que la dirección A envejecerá
   mucho más despacio.
-- **Depende de una fuente que no vamos a incrustar.** Es su punto débil estructural, y no se
-  arregla con ningún token (ver decisión abierta 1).
+- **Es la única que mete un recurso propio en el proyecto.** Incrustar Inter resuelve su punto
+  débil de calidad, pero abre tres frentes que las otras dos no tienen: el presupuesto de
+  150 KB pasa a estar ajustado, hay que vigilar que nadie añada un segundo archivo más
+  adelante, y aparece por primera vez un activo que mantener (subset, versión, licencia SIL
+  OFL). Si esta dirección se fusiona, la enmienda al FR-020a deja de ser temporal y pasa a ser
+  la nueva regla del proyecto.
+- **Y si la fuente tarda, la primera pintura no es la definitiva**: con `font-display: swap`
+  el texto salta de la tipografía del sistema a Inter al llegar el archivo. Es preferible a la
+  página en blanco, pero es un salto visible que las direcciones A y B no tienen.
 - **El aire cuesta pantalla**: con 64 px de margen y 32 px entre tarjetas, en un portátil de
   768 px de alto la portada deja de caber entera. Es una contrapartida asumida, no un defecto
   a corregir después.

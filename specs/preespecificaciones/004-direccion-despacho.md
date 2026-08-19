@@ -15,6 +15,28 @@
 
 ---
 
+## Clarifications
+
+### Session 2026-08-19
+
+- Q: ¿Cuánto hay que implementar en cada una de las tres ramas antes de elegir la ganadora?
+  → A: **Las tres completas.** Cada rama es un frontend independiente e intercambiable: las
+  cinco pantallas y el PDF, con la funcionalidad y los datos guardados intactos, de modo que
+  cambiar de rama y recargar el navegador muestre exactamente los mismos presupuestos.
+- Q: ¿Qué política de iconos se aplica, y se aplica igual en las tres direcciones? → A:
+  **Icono acompañado siempre de su rótulo, con el mismo inventario y en los mismos sitios en
+  las tres.** Van dibujados en el marcado, sin archivo ni biblioteca externa. Lo único que
+  cambia entre direcciones es el trazo con que se dibujan, para que lo que se compare siga
+  siendo la dirección visual y no una decisión de producto distinta en cada rama.
+- Q: Cuando las tres ramas estén terminadas, ¿con qué criterio se elige la ganadora? → A:
+  **Con el mismo presupuesto de ejemplo en las tres**, comparando primero los tres PDF uno al
+  lado del otro y después las portadas y las listas con esos mismos datos. Decide el
+  propietario del producto. El protocolo completo está en
+  [README.md](./README.md#cómo-se-elige-la-ganadora), y funciona porque las tres ramas
+  comparten claves de `localStorage` y formato de lo guardado.
+
+---
+
 ## Objetivo
 
 Sustituir el sistema visual actual de PresupuestosPro por uno con voz propia, sin cambiar
@@ -101,6 +123,14 @@ y documento quedan emparentados de verdad, no solo por color.
 - **El PDF**: tipografía, filetes, cabecera de tabla y bloque de totales. **Su contenido
   informativo no cambia en absoluto.**
 - **Los tres archivos de estilo** (`tema.css`, `base.css`, `pantallas.css`) y `temaPdf.ts`.
+
+**Esta rama es un frontend completo e intercambiable.** No es una maqueta ni una muestra
+parcial: al terminar, la aplicación funciona entera con esta dirección puesta, y se puede
+alternar con las ramas 005 y 006 sin más que cambiar de rama y recargar. La funcionalidad y
+los datos guardados son los mismos en las tres: las claves de `localStorage`
+(`presupuestospro.v1.datos` y `presupuestospro.v1.logo`) y el formato de lo que guardan **no
+cambian**, así que los presupuestos creados con una dirección se ven y se editan con las otras
+dos sin conversión ni pérdida.
 
 ## Reglas de diseño (tokens)
 
@@ -211,6 +241,24 @@ nueva**: los estados que faltan se resuelven con color y elevación, no con movi
 - **Resumen de actividad**: las cifras pasan a serif de 22 px y **pierden el color** cuando
   valen cero. Un cero nunca se pinta de color de alerta.
 
+### Iconografía (política común a las tres direcciones)
+
+Decidida el 2026-08-19 y **idéntica en las ramas 004, 005 y 006**, para que lo que se compare
+entre ellas sea la dirección visual y no una decisión de producto distinta en cada una:
+
+- **Todo icono va acompañado de su rótulo de texto**; nunca lo sustituye. Ni en la lista, ni
+  en la barra de acciones, ni en móvil.
+- **Dibujados en línea en el marcado** (SVG), heredando el color del texto. Sin archivo, sin
+  biblioteca y sin fuente de iconos: la regla de cero recursos externos no se toca.
+- **Ocultos al lector de pantalla** (`aria-hidden`), porque el rótulo ya dice lo que hacen y
+  leerlo dos veces estorba.
+- **Tamaño**: 16 px junto a texto de 14 a 16 px; 20 px en las tarjetas de acceso de la portada.
+- **Inventario cerrado de catorce, ni uno más**: Abrir, Duplicar, Eliminar, Nuevo presupuesto,
+  Descargar PDF, Exportar todo (.zip), Exportar copia de seguridad, Importar copia, Añadir
+  línea, Presupuestos, Catálogo, Perfil, aviso de error y aviso de información.
+- **Cada dirección los dibuja con su propio trazo**, y ahí sí se diferencian. En esta:
+  **trazo fino de 1,25 px, remates rectos y formas dibujadas con regla**, a juego con la serif.
+
 ## Enmiendas a la spec 002
 
 Esta feature **enmienda** los siguientes requisitos. La spec debe recogerlo expresamente:
@@ -280,6 +328,15 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
 - **CA-19** · `npm run build` deja el paquete inicial en **150 KB comprimidos o menos**.
 - **CA-20** · `npm test` pasa entero y `src/pantallas/flujos.test.tsx` **no ha sido
   modificado** por esta feature. (archivo)
+- **CA-21** · Creado un presupuesto en esta rama, al cambiar a `005-direccion-terminal` o a
+  `006-direccion-rotulacion`, reconstruir y recargar el navegador, **el presupuesto sigue ahí**
+  con su número, su cliente y sus importes intactos. Y al volver, también.
+- **CA-22** · Las cinco pantallas están rediseñadas y son utilizables: portada, lista, editor,
+  catálogo y perfil. Ninguna se ha quedado con el aspecto anterior.
+- **CA-23** · Recorridas las cinco pantallas, **ningún icono aparece sin su rótulo de texto al
+  lado**, tampoco a 360 px de ancho.
+- **CA-24** · Los iconos usados son los **catorce** del inventario y ninguno más, y son los
+  mismos catorce que en las ramas 005 y 006.
 
 ## Fuera de alcance
 
@@ -302,9 +359,9 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
 
 ## Decisiones abiertas para `/speckit.clarify`
 
-1. **Iconografía**: el diagnóstico señala que no hay ninguna, pero esta dirección es
-   deliberadamente austera y podría prescindir de ella. ¿Se admiten iconos dibujados en línea
-   (sin archivo externo) en las acciones repetidas de la lista, o el texto se queda?
+1. ~~**Iconografía**: ¿se admiten iconos o el texto se queda solo?~~ **Resuelta el 2026-08-19:
+   icono más rótulo, con política común a las tres direcciones.** Ver Clarifications y las
+   reglas de diseño.
 2. **Serif en el importe total de la pantalla**: refuerza el parentesco con el PDF, pero las
    cifras tabulares de Charter y Georgia son menos legibles a 22 px que las de la sans. ¿Se
    acepta, o los importes se quedan en sans y la serif se limita a los titulares?

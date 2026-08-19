@@ -15,6 +15,33 @@
 
 ---
 
+## Clarifications
+
+### Session 2026-08-19
+
+- Q: ¿Cuánto hay que implementar en cada una de las tres ramas antes de elegir la ganadora?
+  → A: **Las tres completas.** Cada rama es un frontend independiente e intercambiable: las
+  cinco pantallas y el PDF, con la funcionalidad y los datos guardados intactos, de modo que
+  cambiar de rama y recargar el navegador muestre exactamente los mismos presupuestos.
+- Q: ¿La lista y el editor se ensanchan a 1120 px mientras las otras tres pantallas se quedan
+  en 880 px, o todas mantienen un mismo ancho? → A: **1120 px en las cinco pantallas.** Un
+  ancho único mantiene la barra de navegación y el contenido siempre alineados —dos anchos
+  harían saltar el rótulo al cambiar de sección—, y en perfil y catálogo los formularios se
+  limitan **por dentro** para que ningún campo quede de 1000 px de ancho.
+- Q: ¿Qué política de iconos se aplica, y se aplica igual en las tres direcciones? → A:
+  **Icono acompañado siempre de su rótulo, con el mismo inventario y en los mismos sitios en
+  las tres.** Van dibujados en el marcado, sin archivo ni biblioteca externa. Lo único que
+  cambia entre direcciones es el trazo con que se dibujan, para que lo que se compare siga
+  siendo la dirección visual y no una decisión de producto distinta en cada rama.
+- Q: Cuando las tres ramas estén terminadas, ¿con qué criterio se elige la ganadora? → A:
+  **Con el mismo presupuesto de ejemplo en las tres**, comparando primero los tres PDF uno al
+  lado del otro y después las portadas y las listas con esos mismos datos. Decide el
+  propietario del producto. El protocolo completo está en
+  [README.md](./README.md#cómo-se-elige-la-ganadora), y funciona porque las tres ramas
+  comparten claves de `localStorage` y formato de lo guardado.
+
+---
+
 ## Objetivo
 
 Sustituir el sistema visual actual de PresupuestosPro por uno con voz propia, sin cambiar ni
@@ -106,6 +133,14 @@ Courier sería ilegible y no es lo que se pide.
   contenido informativo no cambia en absoluto.**
 - **Los tres archivos de estilo** (`tema.css`, `base.css`, `pantallas.css`) y `temaPdf.ts`.
 
+**Esta rama es un frontend completo e intercambiable.** No es una maqueta ni una muestra
+parcial: al terminar, la aplicación funciona entera con esta dirección puesta, y se puede
+alternar con las ramas 004 y 006 sin más que cambiar de rama y recargar. La funcionalidad y
+los datos guardados son los mismos en las tres: las claves de `localStorage`
+(`presupuestospro.v1.datos` y `presupuestospro.v1.logo`) y el formato de lo que guardan **no
+cambian**, así que los presupuestos creados con una dirección se ven y se editan con las otras
+dos sin conversión ni pérdida.
+
 ## Reglas de diseño (tokens)
 
 Todo lo que sigue vive en `src/estilos/tema.css` y en ningún otro sitio (FR-018 vigente). Los
@@ -190,6 +225,12 @@ importante subrayarlo en esta dirección: el documento **no** hereda el fondo os
 - **Dos elevaciones**, ambas construidas sobre `--sombra`, sin añadir un decimocuarto color:
   `--elevacion-1` = `0 1px 2px var(--sombra)`; `--elevacion-2` = `0 4px 12px var(--sombra)`.
   En tema oscuro, la elevación real la produce el salto a `--superficie-alta`, no la sombra.
+- **Ancho único de 1120 px** en las cinco pantallas y en la barra de navegación, de modo que
+  el rótulo «PresupuestosPro» y el borde izquierdo del contenido caigan siempre en la misma
+  vertical al cambiar de sección. Dentro de ese ancho, **los formularios se limitan por
+  dentro**: la columna de campos del perfil, del catálogo y de la cabecera del editor no pasa
+  de **560 px**, y el espacio restante queda a su derecha. Un campo de texto de 1000 px de
+  ancho es incómodo de leer y de rellenar, por mucho ancho que haya disponible.
 - **Zona pulsable**: 44 px de alto mínimo, sin cambios. La densidad se gana estrechando los
   huecos entre filas, **nunca** encogiendo los objetivos táctiles.
 
@@ -219,9 +260,25 @@ a 100 ms: la sensación de instantaneidad forma parte del carácter.
   rótulo** en `--tinta-suave`. En una tabla densa, doce contornos de colores son ruido.
 - **Resumen de actividad**: las cifras van en mono a 20 px y **pierden el color** cuando valen
   cero. Un cero nunca se pinta de color de alerta.
-- **Iconografía**: se admiten iconos dibujados en línea (SVG en el marcado, sin archivo
-  externo) en las acciones repetidas de la lista, siempre **acompañados de su rótulo de
-  texto**, nunca sustituyéndolo.
+
+### Iconografía (política común a las tres direcciones)
+
+Decidida el 2026-08-19 y **idéntica en las ramas 004, 005 y 006**, para que lo que se compare
+entre ellas sea la dirección visual y no una decisión de producto distinta en cada una:
+
+- **Todo icono va acompañado de su rótulo de texto**; nunca lo sustituye. Ni en la lista, ni
+  en la barra de acciones, ni en móvil.
+- **Dibujados en línea en el marcado** (SVG), heredando el color del texto. Sin archivo, sin
+  biblioteca y sin fuente de iconos: la regla de cero recursos externos no se toca.
+- **Ocultos al lector de pantalla** (`aria-hidden`), porque el rótulo ya dice lo que hacen y
+  leerlo dos veces estorba.
+- **Tamaño**: 16 px junto a texto de 14 a 16 px; 20 px en las tarjetas de acceso de la portada.
+- **Inventario cerrado de catorce, ni uno más**: Abrir, Duplicar, Eliminar, Nuevo presupuesto,
+  Descargar PDF, Exportar todo (.zip), Exportar copia de seguridad, Importar copia, Añadir
+  línea, Presupuestos, Catálogo, Perfil, aviso de error y aviso de información.
+- **Cada dirección los dibuja con su propio trazo**, y ahí sí se diferencian. En esta:
+  **trazo geométrico de 1,5 px, esquinas vivas y rejilla de 16 px sin curvas de adorno**, a
+  juego con la monoespaciada.
 
 ## Enmiendas a la spec 002
 
@@ -234,7 +291,7 @@ Esta feature **enmienda** los siguientes requisitos. La spec debe recogerlo expr
 | FR-020a | Una familia por soporte, sin incrustar nada | Sigue sin incrustarse **ningún archivo**; el PDF pasa a usar dos de las fuentes que su generador ya trae (`helvetica` y `courier`) |
 | FR-021 | Escala de espaciado usada hasta 32 px | Escala de **ocho pasos hasta 56 px** |
 | FR-021a | Transiciones de hasta 200 ms | Sin cambio de tope; la duración corriente baja a **100 ms** |
-| FR-027a | Ancho máximo de **880 px** | Ancho máximo de **1120 px** para la lista de presupuestos y el editor, que son tablas y ganan con el ancho. Las otras tres pantallas se quedan en 880 px. **No se añade ningún punto de corte nuevo**: los dos existentes (600 px y 720 px) siguen siendo los únicos |
+| FR-027a | Ancho máximo de **880 px** | Ancho máximo de **1120 px en las cinco pantallas y en la barra de navegación**, sin excepciones: la densidad es el argumento de esta dirección y un ancho único evita que la barra salte al cambiar de sección. Los formularios se limitan por dentro (ver reglas de diseño). **No se añade ningún punto de corte nuevo**: los dos existentes (600 px y 720 px) siguen siendo los únicos |
 
 **No se enmiendan** y siguen vigentes tal cual: FR-018 (definición única), FR-019a (4 colores
 de PDF), FR-022 (jerarquía por tamaño y grosor), FR-023 y FR-023a (tablas y texto que no se
@@ -291,8 +348,11 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
 - **CA-16** · En un iPhone real, tocar cualquier campo de formulario **no** amplía la página.
 - **CA-17** · A 360 px de ancho, ninguna de las cinco pantallas se desplaza en horizontal y
   toda zona pulsable sigue midiendo 44 px o más de alto.
-- **CA-18** · En una ventana de 1440 px, la lista de presupuestos ocupa como mucho 1120 px de
-  ancho y la pantalla de perfil como mucho 880 px.
+- **CA-18** · En una ventana de 1440 px, las cinco pantallas ocupan como mucho 1120 px de
+  ancho, y el rótulo «PresupuestosPro» **no se mueve ni un píxel** al pasar de una sección a
+  otra.
+- **CA-18a** · En esa misma ventana, ningún campo de formulario del perfil, del catálogo ni de
+  la cabecera del editor supera los 560 px de ancho.
 - **CA-19** · Con diez presupuestos guardados, la lista **cabe entera** en una ventana de
   escritorio de 900 px de alto sin desplazar.
 - **CA-20** · Con el movimiento reducido activado en el sistema, no queda ninguna transición
@@ -302,6 +362,15 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
 - **CA-22** · `npm run build` deja el paquete inicial en **150 KB comprimidos o menos**.
 - **CA-23** · `npm test` pasa entero y `src/pantallas/flujos.test.tsx` **no ha sido modificado**
   por esta feature. (archivo)
+- **CA-24** · Creado un presupuesto en esta rama, al cambiar a `004-direccion-despacho` o a
+  `006-direccion-rotulacion`, reconstruir y recargar el navegador, **el presupuesto sigue ahí**
+  con su número, su cliente y sus importes intactos. Y al volver, también.
+- **CA-25** · Las cinco pantallas están rediseñadas y son utilizables: portada, lista, editor,
+  catálogo y perfil. Ninguna se ha quedado con el aspecto anterior.
+- **CA-26** · Recorridas las cinco pantallas, **ningún icono aparece sin su rótulo de texto al
+  lado**, tampoco a 360 px de ancho.
+- **CA-27** · Los iconos usados son los **catorce** del inventario y ninguno más, y son los
+  mismos catorce que en las ramas 004 y 006.
 
 ## Fuera de alcance
 
@@ -326,10 +395,9 @@ salvo los marcados con «(archivo)», que se resuelven con una búsqueda de text
 
 ## Decisiones abiertas para `/speckit.clarify`
 
-1. **Ancho de 1120 px en dos pantallas y 880 px en las otras tres.** Es la enmienda más
-   discutible del documento: rompe la uniformidad de ancho que la aplicación tiene hoy y hace
-   que la barra de navegación y el contenido no compartan medida. La alternativa es dejarlo
-   todo en 880 px y renunciar a parte de la densidad. Hay que decidirlo antes de planificar.
+1. ~~**Ancho de 1120 px en dos pantallas y 880 px en las otras tres.**~~ **Resuelta el
+   2026-08-19: 1120 px en las cinco**, con los formularios limitados por dentro a 560 px. Ver
+   Clarifications.
 2. **Monoespaciada en el nombre del cliente**: hoy queda en sans, lo que rompe la alineación
    de la columna. ¿Se acepta la columna desalineada o el nombre pasa también a mono?
 3. **Cifras del resumen de actividad en mono a 20 px**: en la portada, mono grande puede
