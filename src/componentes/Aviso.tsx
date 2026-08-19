@@ -1,3 +1,5 @@
+import { Icono } from './Icono';
+
 interface Props {
   tono?: 'error' | 'informacion';
   titulo?: string;
@@ -10,7 +12,12 @@ export function Aviso({ tono = 'error', titulo, mensajes }: Props) {
 
   return (
     <div className={`aviso aviso--${tono}`} role="alert">
-      {titulo && <p className="aviso__titulo">{titulo}</p>}
+      {titulo && (
+        <p className="aviso__titulo">
+          <Icono nombre={tono === 'error' ? 'aviso-error' : 'aviso-informacion'} />
+          {titulo}
+        </p>
+      )}
       <ul className="aviso__lista">
         {mensajes.map((mensaje) => (
           <li key={mensaje}>{mensaje}</li>

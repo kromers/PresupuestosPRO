@@ -18,6 +18,10 @@ export function DistintivoSituacion({ presupuesto }: { presupuesto: Presupuesto 
 
   return (
     <span className={`distintivo distintivo--${situacion}`}>
+      {/* Punto de color en vez de contorno del color del estado: en una lista,
+          doce contornos de colores son ruido (FR-023). El punto es decorativo
+          —quien informa es el rótulo—, así que no lo lee nadie. */}
+      <span className="distintivo__punto" aria-hidden="true" />
       {/* El nombre accesible dice de qué es la situación, no solo cuál es:
           un lector de pantalla lee «Situación: Caducado» y se entiende sin
           ver el color ni la posición (FR-029c). */}

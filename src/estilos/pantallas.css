@@ -4,39 +4,33 @@
 
    Ningún valor suelto: color, tamaño, espaciado y duración salen de tema.css. */
 
+/* Quien dibuja la tarjeta es la elevación, no un borde de 1px: así se sigue
+   despegando del lienzo también en tema oscuro, donde el borde es casi
+   invisible (FR-017). */
 .tarjeta {
   background: var(--papel);
-  border: 1px solid var(--borde);
   border-radius: var(--radio);
-  padding: var(--espacio-4);
-  margin-bottom: var(--espacio-4);
-  box-shadow: 0 1px 2px var(--sombra);
+  padding: var(--espacio-5);
+  margin-bottom: var(--espacio-6);
+  box-shadow: var(--elevacion-1);
 }
 
 .tarjeta__titulo {
+  font-family: var(--familia-titulo);
   font-size: var(--texto-seccion);
-  font-weight: var(--peso-medio);
-  margin-bottom: var(--espacio-3);
+  font-weight: var(--peso-fuerte);
+  margin-bottom: var(--espacio-4);
 }
 
 .barraAcciones {
   display: flex;
   flex-wrap: wrap;
   gap: var(--espacio-2);
-  margin-bottom: var(--espacio-4);
+  margin-bottom: var(--espacio-6);
 }
 
 .barraAcciones--fin {
   justify-content: flex-end;
-}
-
-/* El contador de la exportación comparte fila con los botones: se alinea con
-   ellos y no se lee como uno más. */
-.barraAcciones__avance {
-  align-self: center;
-  margin: 0;
-  color: var(--tinta-suave);
-  font-size: var(--texto-menor);
 }
 
 .rejilla {
@@ -58,7 +52,7 @@
 }
 
 .inicio__accion {
-  margin-bottom: var(--espacio-5);
+  margin-bottom: var(--espacio-8);
 }
 
 /* La acción principal destaca sobre los accesos por tamaño y por peso, no solo
@@ -79,8 +73,8 @@
 
 .inicio__accesos {
   display: grid;
-  gap: var(--espacio-2);
-  margin-bottom: var(--espacio-4);
+  gap: var(--espacio-4);
+  margin-bottom: var(--espacio-6);
 }
 
 @media (min-width: 720px) {
@@ -92,28 +86,43 @@
 .acceso {
   display: block;
   min-height: var(--toque);
-  padding: var(--espacio-3) var(--espacio-4);
+  padding: var(--espacio-5);
   background: var(--papel);
-  border: 1px solid var(--borde);
   border-radius: var(--radio);
   color: var(--tinta);
   text-decoration: none;
-  box-shadow: 0 1px 2px var(--sombra);
+  box-shadow: var(--elevacion-1);
   transition:
-    border-color var(--transicion),
+    box-shadow var(--transicion),
     background-color var(--transicion);
 }
 
 .acceso:hover {
-  border-color: var(--marca);
+  box-shadow: var(--elevacion-2);
+}
+
+.acceso:active {
+  box-shadow: var(--elevacion-1);
   background: var(--fondo);
 }
 
+/* Icono de 20px sobre el título del acceso, no a su lado: la tarjeta gana una
+   jerarquía interna que antes no tenía (FR-024). */
+.acceso__icono {
+  display: block;
+  color: var(--tinta-suave);
+  margin-bottom: var(--espacio-3);
+}
+
+/* Deja de ir en color: el verde queda reservado a los tres sitios del FR-011.
+   Aquí la jerarquía la hacen la familia y el peso. */
 .acceso__titulo {
   display: block;
-  font-size: var(--texto-base);
-  font-weight: var(--peso-medio);
-  color: var(--marca);
+  font-family: var(--familia-titulo);
+  font-size: var(--texto-seccion);
+  font-weight: var(--peso-fuerte);
+  color: var(--tinta);
+  margin-bottom: var(--espacio-1);
 }
 
 .acceso__descripcion {
@@ -139,18 +148,27 @@
   flex-direction: column;
 }
 
+/* Serif, igual que el importe total y que los titulares. Las cifras van
+   tabulares y de altura fija: sin eso, los números viejos de Georgia bailan. */
 .resumen__cifra {
+  font-family: var(--familia-titulo);
   font-size: var(--texto-destacado);
   font-weight: var(--peso-fuerte);
-  font-variant-numeric: tabular-nums;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
+/* El color de estado solo cuando hay algo que señalar. Un cero pintado de
+   ámbar llama tanto como un dato real y no lo es (FR-013). */
 .resumen__cifra--vigente {
   color: var(--vigente);
 }
 
 .resumen__cifra--caducado {
   color: var(--caducado);
+}
+
+.resumen__cifra--cero {
+  color: var(--tinta);
 }
 
 .resumen__rotulo {
@@ -163,25 +181,35 @@
 /* El color diferencia y el texto explica: el rótulo va siempre escrito
    (SC-011). El borde usa el mismo color que el texto, así que cumple el listón
    de 3:1 de los bordes de control por construcción (FR-028b). */
+/* Punto de color más rótulo, en vez de contorno del color del estado. En una
+   lista, doce contornos de colores son ruido; un punto ordena y el rótulo
+   —siempre escrito— es quien informa (FR-023). */
 .distintivo {
   display: inline-flex;
   align-items: center;
+  gap: var(--espacio-2);
   padding: var(--espacio-1) var(--espacio-2);
-  border: 1px solid;
   border-radius: var(--radio-menor);
   font-size: var(--texto-menor);
   font-weight: var(--peso-medio);
+  color: var(--tinta-suave);
   white-space: nowrap;
 }
 
-.distintivo--vigente {
-  color: var(--vigente);
-  border-color: var(--vigente);
+.distintivo__punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  flex: none;
 }
 
-.distintivo--caducado {
+.distintivo--vigente .distintivo__punto {
+  color: var(--vigente);
+}
+
+.distintivo--caducado .distintivo__punto {
   color: var(--caducado);
-  border-color: var(--caducado);
 }
 
 /* ---------- Lista de presupuestos ---------- */
@@ -191,19 +219,26 @@
   margin: 0;
   padding: 0;
   display: grid;
-  gap: var(--espacio-2);
+  gap: var(--espacio-3);
 }
 
+/* La fila entera reacciona al sobrevuelo, no solo sus botones: el objeto que
+   el freelancer quiere manipular es el presupuesto, no cada acción suelta
+   (FR-022). */
 .presupuestoFila {
   background: var(--papel);
-  border: 1px solid var(--borde);
   border-radius: var(--radio);
-  padding: var(--espacio-3) var(--espacio-4);
+  padding: var(--espacio-4);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--espacio-2);
-  box-shadow: 0 1px 2px var(--sombra);
+  gap: var(--espacio-3);
+  box-shadow: var(--elevacion-1);
+  transition: box-shadow var(--transicion);
+}
+
+.presupuestoFila:hover {
+  box-shadow: var(--elevacion-2);
 }
 
 .presupuestoFila__datos {
@@ -211,9 +246,13 @@
   min-width: 0;
 }
 
+/* Deja el color de marca (FR-011) y se distingue por familia: es un
+   identificador, y la serif lo dice sin gastar el verde. */
 .presupuestoFila__numero {
+  font-family: var(--familia-titulo);
   font-weight: var(--peso-fuerte);
-  color: var(--marca);
+  font-variant-numeric: tabular-nums lining-nums;
+  color: var(--tinta);
 }
 
 /* Texto escrito por el freelancer: se parte en las líneas que haga falta y la
@@ -348,12 +387,17 @@
 /* El total a pagar destaca por tamaño Y por grosor a la vez, y va precedido de
    un filete que lo separa de los importes anteriores (FR-025). Es el importe
    más grande de la pantalla y el único con el grosor más fuerte de su bloque. */
+/* El total va en serif, igual que en el PDF: es el dato que el cliente busca
+   primero y el que ata documento y pantalla (D5 de research.md). Las cifras,
+   tabulares y de altura fija. */
 .totales__fila--total {
   border-top: 2px solid var(--borde);
-  margin-top: var(--espacio-2);
-  padding-top: var(--espacio-2);
+  margin-top: var(--espacio-3);
+  padding-top: var(--espacio-3);
+  font-family: var(--familia-titulo);
   font-size: var(--texto-destacado);
   font-weight: var(--peso-fuerte);
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 .totales__exento {

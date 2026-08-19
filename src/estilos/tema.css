@@ -4,95 +4,136 @@
  *
  * `base.css` y `pantallas.css` solo consumen estas variables; `src/pdf/temaPdf.ts`
  * lee de aquí las suyas. Buscar `#`, `rgb(` o `hsl(` en cualquier otro archivo de
- * estilos o en `src/pdf/*.ts` debe dar cero resultados (FR-018, SC-004).
+ * estilos o en `src/pdf/*.ts` debe dar cero resultados (FR-001, SC-022).
  *
- * Contrato: specs/002-index-y-rediseno-visual/contracts/sistema-visual.md
+ * Dirección visual «Despacho» (spec 004): serif editorial para titulares e
+ * importes, papel crema, verde botella como único color de marca.
+ *
+ * Contrato: specs/004-direccion-despacho/contracts/sistema-visual.md
  */
 
 :root {
-  /* ---------- Paleta de pantalla — tema claro (doce, el máximo del FR-019) ---------- */
-  --fondo: #f4f5f7;
+  /* ---------- Paleta de pantalla — tema claro (doce, el tope del FR-003) ----------
+     Los valores van en minúscula a propósito: `temaPdf.test.ts` compara el texto
+     declarado aquí contra el mapa RESERVA carácter a carácter, y una diferencia
+     de caja rompería la batería sin que nada esté realmente mal. */
+  --fondo: #faf8f4;
   --papel: #ffffff;
-  --tinta: #16191d;
-  --tinta-suave: #5a626d;
-  --marca: #1d4ed8;
-  --marca-oscura: #1a3fae;
-  --borde: #d6dae0;
-  --borde-campo: #767e88;
-  --peligro: #b42318;
-  --vigente: #0a7c53;
-  --caducado: #8a5a00;
-  --sombra: rgb(0 0 0 / 8%);
+  --tinta: #1a1815;
+  --tinta-suave: #6b655c;
+  --marca: #1f4a3a;
+  --marca-oscura: #163527;
+  --borde: #e3ded4;
+  --borde-campo: #8c857a;
+  --peligro: #7a2e2e;
+  --vigente: #2e6b4f;
+  --caducado: #8a5a18;
+  --sombra: rgb(26 24 21 / 10%);
 
-  /* ---------- Paleta del PDF (FR-019a) ----------
+  /* ---------- Paleta del PDF (FR-003) ----------
      Van FUERA del bloque de tema oscuro a propósito: el documento se imprime y
      se envía, así que sale siempre en claro por más que el aparato del
-     freelancer esté en oscuro (FR-030a). `temaPdf.ts` las lee con
+     freelancer esté en oscuro (FR-032). `temaPdf.ts` las lee con
      getComputedStyle y obtiene siempre estos valores. */
-  --pdf-tinta: #16191d;
-  --pdf-tinta-suave: #5a626d;
-  --pdf-marca: #1d4ed8;
-  --pdf-linea: #d6dae0;
+  --pdf-tinta: #1a1815;
+  --pdf-tinta-suave: #6b655c;
+  --pdf-marca: #1f4a3a;
+  --pdf-linea: #e3ded4;
 
-  /* ---------- Tipografía: cinco tamaños, tres grosores (FR-020) ---------- */
-  --texto-titulo: 1.5rem; /* 24px — título de página */
-  --texto-destacado: 1.375rem; /* 22px — total a pagar */
-  --texto-seccion: 1.125rem; /* 18px — títulos de sección y de tarjeta */
+  /* ---------- Tipografía: dos familias, cinco tamaños, tres grosores (FR-005, FR-006) ----------
+     Ninguna de las dos se incrusta: ambas salen del aparato del usuario. La
+     cadena serif cae en Charter o Iowan Old Style en Apple y en Georgia en
+     Windows; el `serif` final cubre Linux y Android (D1 de research.md). */
+  --familia-titulo: Charter, 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+  --familia: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --texto-titulo: 2rem; /* 32px — título de página, serif */
+  --texto-destacado: 1.375rem; /* 22px — total a pagar y cifras del resumen, serif */
+  --texto-seccion: 1.125rem; /* 18px — títulos de sección y de tarjeta, serif */
   --texto-base: 1rem; /* 16px — texto corriente, campos, botones */
-  --texto-menor: 0.875rem; /* 14px — etiquetas, metadatos, ayuda, distintivos */
+  --texto-menor: 0.875rem; /* 14px — etiquetas, metadatos, ayuda, distintivo */
 
   --peso-normal: 400;
+  /* El grosor intermedio es SOLO para la sans: Georgia y Charter no traen
+     semibold y el navegador lo falsearía engordando el trazo (FR-006). */
   --peso-medio: 600;
   --peso-fuerte: 700;
 
-  /* Tipografías ya presentes en el aparato: no se incrusta ningún archivo de
-     fuente (FR-020a, SC-005a). */
-  --familia:
-    system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  /* Tracking negativo solo en los dos tamaños mayores: a 32px el espaciado
+     por defecto de una serif de texto se ve suelto. */
+  --tracking-titulo: -0.01em;
 
-  /* ---------- Espaciado, radios y zona pulsable (FR-021) ---------- */
+  /* Medida de lectura del texto corrido (FR-009). NO se aplica a celdas de
+     tabla ni a campos: ahí manda la rejilla (D6 de research.md). */
+  --medida: 68ch;
+
+  /* ---------- Espaciado (FR-014) ----------
+     Ocho pasos. Los cuatro primeros son para el INTERIOR de un componente; los
+     cuatro últimos, para la separación ENTRE bloques. Mezclarlos es lo que
+     producía el «todo respira igual» del que parte esta feature. */
   --espacio-1: 4px;
   --espacio-2: 8px;
   --espacio-3: 12px;
   --espacio-4: 16px;
   --espacio-5: 24px;
   --espacio-6: 32px;
+  --espacio-7: 48px;
+  --espacio-8: 64px;
 
-  --radio: 8px;
-  --radio-menor: 4px;
+  /* ---------- Forma (FR-016) ---------- */
+  --radio: 6px;
+  --radio-menor: 3px;
 
-  /* Mínimo de alto de botones, enlaces de navegación y campos (FR-027, SC-008). */
+  /* ---------- Elevación (FR-004, FR-017) ----------
+     Construidas sobre --sombra para no introducir un color trece. Son ellas las
+     que dibujan tarjetas y filas: el borde de 1px deja de hacer ese trabajo. */
+  --elevacion-1: 0 1px 2px var(--sombra);
+  --elevacion-2: 0 2px 4px var(--sombra), 0 8px 16px var(--sombra);
+
+  /* Mínimo de alto de botones, enlaces de navegación y campos (FR-029). */
   --toque: 44px;
 
-  /* ---------- Movimiento (FR-021a) ----------
-     Tope de 200 ms: por encima, la interfaz se percibe lenta al pulsar. */
+  /* ---------- Movimiento ----------
+     Sin cambios respecto de la spec 002. Esta feature no añade ninguna
+     animación: los estados que faltaban se resuelven con color y elevación. */
   --transicion: 150ms ease;
   --aparicion: 200ms ease-out;
 }
 
 /* ---------- Paleta de pantalla — tema oscuro ----------
-   Se adapta a la preferencia del aparato; no hay selector propio (FR-028c).
-   Solo se redefine el color: tipografía, espaciado, radios y movimiento son
-   comunes a los dos temas. Los tokens --pdf-* NO se tocan aquí. */
+   Se adapta a la preferencia del aparato; no hay selector propio (FR-030).
+   Solo se redefine el color: tipografía, espaciado, radios, elevaciones y
+   movimiento son comunes a los dos temas. Los tokens --pdf-* NO se tocan aquí.
+
+   --marca y --vigente se separan solo 1,60:1, así que nunca comparten forma:
+   la marca solo aparece como superficie rellena y el estado solo como punto de
+   color junto a su rótulo escrito (D3 de research.md). */
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #14171a;
-    --papel: #1e2227;
-    --tinta: #f2f4f6;
-    --tinta-suave: #b0b8c2;
-    --marca: #7aa5ff;
-    --marca-oscura: #a3c0ff;
-    --borde: #333a42;
-    --borde-campo: #737d8a;
-    --peligro: #ff9d94;
-    --vigente: #5fd0a0;
-    --caducado: #e0b35c;
-    --sombra: rgb(0 0 0 / 32%);
+    --fondo: #171613;
+    /* La superficie se separa del lienzo 1,19:1. Parece poco, y lo es, pero es
+       lo que hay disponible en un tema oscuro sin subir el lienzo: con #1f1d19
+       la separación caía a 1,08:1 —por debajo incluso del diseño anterior— y,
+       como esta dirección quita el borde de 1px a tarjetas y filas, no quedaba
+       nada dibujándolas. La sombra sobre fondo casi negro no cuenta. */
+    --papel: #2a251d;
+    --tinta: #f2efe9;
+    --tinta-suave: #a9a296;
+    --marca: #7fbfa3;
+    --marca-oscura: #a5d6bf;
+    /* Sube con la superficie: contra el #2a251d nuevo, el #34312b anterior
+       quedaba en 1,17:1 y no se veía. */
+    --borde: #403a30;
+    --borde-campo: #857e72;
+    --peligro: #e8a79e;
+    --vigente: #b7ebce;
+    --caducado: #d9ae6a;
+    --sombra: rgb(0 0 0 / 45%);
   }
 }
 
 /**
- * Movimiento reducido (FR-029e, SC-011c).
+ * Movimiento reducido (FR-030).
  *
  * Va aquí, en el mismo archivo que declara las duraciones, para que nunca pueda
  * existir una animación sin su interruptor. La supresión es total: ningún

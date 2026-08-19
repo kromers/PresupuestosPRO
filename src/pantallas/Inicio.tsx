@@ -2,6 +2,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useAlmacen } from '../almacen/AlmacenContexto';
 import { Boton } from '../componentes/Boton';
 import { EstadoVacio } from '../componentes/EstadoVacio';
+import { Icono, type NombreIcono } from '../componentes/Icono';
 import { resumenActividad } from '../componentes/situacion';
 
 /**
@@ -32,12 +33,13 @@ export function Inicio() {
   return (
     <>
       <h1>PresupuestosPro</h1>
-      <p className="textoSecundario inicio__entradilla">
+      <p className="textoSecundario inicio__entradilla medida">
         Tus presupuestos, tu catálogo y tus datos, en este mismo navegador.
       </p>
 
       <div className="inicio__accion">
         <Boton variante="principal" onClick={nuevo}>
+          <Icono nombre="nuevo-presupuesto" />
           Nuevo presupuesto
         </Boton>
       </div>
@@ -73,16 +75,19 @@ export function Inicio() {
       <nav className="inicio__accesos" aria-label="Secciones de la aplicación">
         <Acceso
           a="/presupuestos"
+          icono="presupuestos"
           titulo="Presupuestos"
           descripcion="Crear, abrir, duplicar y descargar en PDF."
         />
         <Acceso
           a="/catalogo"
+          icono="catalogo"
           titulo="Catálogo"
           descripcion="Tus servicios habituales con su precio de referencia."
         />
         <Acceso
           a="/perfil"
+          icono="perfil"
           titulo="Perfil"
           descripcion="Tus datos y tu logo, los que salen en cada PDF."
         />
@@ -109,7 +114,15 @@ function Recuento({
   plural: string;
   tono?: 'vigente' | 'caducado';
 }) {
-  const clase = tono ? `resumen__cifra resumen__cifra--${tono}` : 'resumen__cifra';
+  // Un cero no lleva color de estado: pintado de ámbar llama tanto como un
+  // dato real, y no lo es (FR-013).
+  const clase = [
+    'resumen__cifra',
+    tono && `resumen__cifra--${tono}`,
+    tono && cantidad === 0 && 'resumen__cifra--cero',
+  ]
+    .filter(Boolean)
+    .join(' ');
 
   return (
     <li className="resumen__dato">
@@ -119,9 +132,23 @@ function Recuento({
   );
 }
 
-function Acceso({ a, titulo, descripcion }: { a: string; titulo: string; descripcion: string }) {
+function Acceso({
+  a,
+  icono,
+  titulo,
+  descripcion,
+}: {
+  a: string;
+  icono: NombreIcono;
+  titulo: string;
+  descripcion: string;
+}) {
   return (
     <Link to={a} className="acceso">
+      {/* El icono acompaña al título, nunca lo sustituye (FR-024). */}
+      <span className="acceso__icono">
+        <Icono nombre={icono} tamano={20} />
+      </span>
       <span className="acceso__titulo">{titulo}</span>
       <span className="acceso__descripcion">{descripcion}</span>
     </Link>

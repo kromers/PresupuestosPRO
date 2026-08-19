@@ -99,18 +99,22 @@ function dibujarCabecera(doc: jsPDF, presupuesto: Presupuesto, logo: string, tem
     }
   }
 
+  // Titular y número en serif. `times` es una de las catorce fuentes estándar
+  // del formato PDF, así que jsPDF la trae de serie: el documento adopta el
+  // mismo contraste serif/sans de la pantalla sin incrustar un solo byte de
+  // tipografía (FR-010, D4 de research.md).
   doc.setTextColor(...tema.tinta);
   doc.setFontSize(20);
-  doc.setFont('helvetica', 'bold');
+  doc.setFont('times', 'bold');
   doc.text('PRESUPUESTO', DERECHA, MARGEN + 7, { align: 'right' });
 
   doc.setTextColor(...tema.tintaSuave);
   doc.setFontSize(12);
-  doc.setFont('helvetica', 'normal');
+  doc.setFont('times', 'bold');
   doc.text(presupuesto.numero, DERECHA, MARGEN + 14, { align: 'right' });
 
-  // Filete de marca bajo el título: es lo que ata visualmente el documento con
-  // la aplicación sin poder compartir tipografía con ella (SC-009).
+  // Filete de marca bajo el título. Junto con la serif del titular es lo que
+  // ata el documento a la aplicación: aquí ya comparten familia, no solo color.
   const yFilete = Math.max(yIzquierda, MARGEN + 18) + 3;
   doc.setDrawColor(...tema.marca);
   doc.setLineWidth(0.8);
@@ -204,9 +208,12 @@ function dibujarTabla(doc: jsPDF, presupuesto: Presupuesto, y: number, tema: Tem
     },
     headStyles: {
       fillColor: tema.marca,
-      // Blanco sobre el azul de marca: 6,70:1, muy por encima del listón.
+      // Blanco sobre el verde botella: 10,01:1, muy por encima del listón.
       textColor: 255,
       halign: 'left',
+      // La cabecera en serif y las celdas en sans, igual que la tabla de
+      // líneas en pantalla: la jerarquía la hace la familia (FR-010).
+      font: 'times',
       fontStyle: 'bold',
     },
     columnStyles: {
@@ -227,8 +234,10 @@ function dibujarTotales(doc: jsPDF, presupuesto: Presupuesto, yInicial: number, 
   const etiquetaX = DERECHA - 55;
   let y = yInicial;
 
+  // El total va en serif y el desglose en sans, igual que en pantalla: es el
+  // dato que el cliente busca primero y el que ata documento y aplicación.
   const fila = (etiqueta: string, importe: string, destacada = false) => {
-    doc.setFont('helvetica', destacada ? 'bold' : 'normal');
+    doc.setFont(destacada ? 'times' : 'helvetica', destacada ? 'bold' : 'normal');
     doc.setFontSize(destacada ? 12 : 10);
     doc.setTextColor(...(destacada ? tema.tinta : tema.tintaSuave));
     doc.text(etiqueta, etiquetaX, y, { align: 'right' });

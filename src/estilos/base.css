@@ -24,23 +24,47 @@ body {
    título de sección > texto corriente, con diferencia visible sin comparar uno
    al lado del otro. Una sola h1 por pantalla. */
 
+/* Los titulares van en serif y la interfaz en sans. Es el contraste de familia
+   —no un salto de dos píxeles— lo que produce la jerarquía, y se percibe al
+   instante sin comparar dos elementos (FR-005, FR-007, FR-008).
+
+   El grosor intermedio (600) no se usa nunca aquí: Georgia y Charter no lo
+   traen y el navegador lo falsearía engordando el trazo. */
 h1,
 h2,
 h3 {
-  line-height: 1.25;
+  font-family: var(--familia-titulo);
+  line-height: 1.2;
   margin: 0 0 var(--espacio-3);
 }
 
 h1 {
   font-size: var(--texto-titulo);
   font-weight: var(--peso-fuerte);
+  letter-spacing: var(--tracking-titulo);
   color: var(--tinta);
+  /* Tras el título de página va el paso mayor de la escala: es el aire que
+     separa el encabezamiento del contenido y lo que hace que la portada deje
+     de leerse como cinco elementos apretados (FR-015). */
+  margin-bottom: var(--espacio-7);
 }
 
 h2,
 h3 {
   font-size: var(--texto-seccion);
-  font-weight: var(--peso-medio);
+  font-weight: var(--peso-fuerte);
+}
+
+/**
+ * Medida de lectura del texto corrido (FR-009).
+ *
+ * Se aplica al párrafo suelto, que es el que se lee en zigzag cuando se estira
+ * a todo el ancho. NO se aplica a celdas de tabla ni a campos: ahí el ancho lo
+ * fija la rejilla y estrecharlo obligaría a recortar datos del usuario, cosa
+ * que el FR-023a de la spec 002 prohíbe (D6 de research.md).
+ */
+.medida {
+  max-width: var(--medida);
 }
 
 a {
@@ -88,7 +112,9 @@ a {
   width: 100%;
   max-width: 880px;
   margin: 0 auto;
-  padding: var(--espacio-4);
+  /* Los bordes superior e inferior del contenido llevan el paso mayor: el
+     contenido deja de estar pegado a la barra y al final de la página. */
+  padding: var(--espacio-7) var(--espacio-4) var(--espacio-8);
   animation: aparecer var(--aparicion);
 }
 
@@ -105,10 +131,11 @@ a {
   }
 }
 
+/* La barra flota sobre el contenido por elevación, no por un borde de 1px:
+   es lo que la despega del lienzo también en tema oscuro (FR-017). */
 .cabecera {
   background: var(--papel);
-  border-bottom: 1px solid var(--borde);
-  box-shadow: 0 1px 3px var(--sombra);
+  box-shadow: var(--elevacion-2);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -127,11 +154,15 @@ a {
   flex-wrap: wrap;
 }
 
+/* El rótulo del producto es uno de los tres únicos sitios donde aparece el
+   color de marca (FR-011). Va en serif, igual que los titulares. */
 .cabecera__marca {
   display: inline-flex;
   align-items: center;
   min-height: var(--toque);
+  font-family: var(--familia-titulo);
   font-weight: var(--peso-fuerte);
+  letter-spacing: var(--tracking-titulo);
   color: var(--marca);
   text-decoration: none;
   margin-right: auto;
@@ -167,6 +198,10 @@ a {
   color: var(--tinta);
 }
 
+.navegacion__enlace:active {
+  background: var(--borde);
+}
+
 /* El texto de la sección actual usa --papel a propósito: en tema claro es
    blanco sobre azul oscuro (6,70:1) y en tema oscuro es gris oscuro sobre azul
    claro (6,66:1). Los dos tokens se invierten juntos, así que una sola regla
@@ -178,10 +213,20 @@ a {
 
 /* ---------- Botones ---------- */
 
+/**
+ * Tres niveles, no dos (FR-018).
+ *
+ * Cuatro botones seguidos con el mismo tratamiento obligan a leer las cuatro
+ * etiquetas para saber cuál es cuál. Con tres niveles —relleno, contorno y solo
+ * texto— la importancia se ve antes de leer.
+ *
+ * `--secundario` es el nivel por defecto.
+ */
 .boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--espacio-2);
   min-height: var(--toque);
   padding: 0 var(--espacio-4);
   border-radius: var(--radio);
@@ -194,12 +239,20 @@ a {
   transition:
     background-color var(--transicion),
     border-color var(--transicion),
-    color var(--transicion);
+    color var(--transicion),
+    box-shadow var(--transicion);
 }
 
 .boton:hover:not(:disabled) {
   border-color: var(--marca);
   color: var(--marca);
+}
+
+/* Estado pulsado: hasta ahora no existía ninguno, así que la interfaz no
+   acusaba la pulsación y parecía una maqueta (FR-020). */
+.boton:active:not(:disabled) {
+  background: var(--fondo);
+  transform: translateY(1px);
 }
 
 .boton:disabled {
@@ -210,6 +263,9 @@ a {
 .boton--principal {
   background: var(--marca);
   border-color: var(--marca);
+  /* Una sola regla para los dos temas: en claro es blanco sobre verde oscuro
+     (10,01:1) y en oscuro, gris oscuro sobre verde claro (7,92:1). Los dos
+     tokens se invierten juntos. */
   color: var(--papel);
   font-weight: var(--peso-medio);
 }
@@ -220,7 +276,38 @@ a {
   color: var(--papel);
 }
 
+.boton--principal:active:not(:disabled) {
+  background: var(--marca-oscura);
+}
+
+/* Nivel terciario: ni fondo ni contorno. Es donde viven las acciones que
+   existen pero no compiten. */
+.boton--terciario {
+  border-color: transparent;
+  background: transparent;
+  color: var(--tinta-suave);
+}
+
+.boton--terciario:active:not(:disabled) {
+  background: var(--borde);
+}
+
+/**
+ * Eliminar (FR-019).
+ *
+ * En reposo NO va en rojo: gastar la única señal de peligro del sistema antes
+ * de que el usuario haya hecho nada la deja sin valor. El color aparece cuando
+ * se acerca —al sobrevolarlo o al enfocarlo con el teclado—, que es cuando
+ * significa algo.
+ */
 .boton--peligro {
+  border-color: transparent;
+  background: transparent;
+  color: var(--tinta-suave);
+}
+
+.boton--peligro:hover:not(:disabled),
+.boton--peligro:focus-visible:not(:disabled) {
   color: var(--peligro);
   border-color: var(--peligro);
 }
@@ -228,6 +315,13 @@ a {
 .boton--plano {
   border-color: transparent;
   background: transparent;
+}
+
+/* Los iconos acompañan al rótulo, nunca lo sustituyen (FR-024). Heredan el
+   color del texto, así que no gastan ningún token de la paleta. */
+.icono {
+  flex: none;
+  vertical-align: -0.15em;
 }
 
 /* ---------- Campos ----------
@@ -267,6 +361,12 @@ a {
 }
 
 .campo__control:hover {
+  border-color: var(--marca);
+}
+
+/* El campo enfocado se marca también con el contorno de foco global, pero el
+   borde propio lo refuerza mientras se escribe (FR-020). */
+.campo__control:focus {
   border-color: var(--marca);
 }
 
@@ -326,6 +426,9 @@ a {
 }
 
 .aviso__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
   margin: 0 0 var(--espacio-1);
   font-weight: var(--peso-medio);
 }
@@ -341,16 +444,16 @@ a {
   background: var(--papel);
   border: 1px dashed var(--borde);
   border-radius: var(--radio);
-  padding: var(--espacio-6) var(--espacio-4);
+  padding: var(--espacio-8) var(--espacio-5);
   text-align: center;
 }
 
 .estadoVacio__titulo {
-  margin-bottom: var(--espacio-2);
+  margin-bottom: var(--espacio-3);
 }
 
 .estadoVacio__explicacion {
   color: var(--tinta-suave);
-  margin: 0 auto var(--espacio-4);
+  margin: 0 auto var(--espacio-5);
   max-width: 46ch;
 }

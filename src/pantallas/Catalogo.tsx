@@ -34,7 +34,7 @@ export function Catalogo() {
   return (
     <>
       <h1>Mi catálogo</h1>
-      <p className="textoSecundario">
+      <p className="textoSecundario medida">
         Los servicios que vendes habitualmente, con su precio de referencia. Al montar un
         presupuesto los añades de un toque en vez de reescribirlos.
       </p>
@@ -89,7 +89,9 @@ export function Catalogo() {
                     <CampoImporte
                       etiqueta="Precio (editando)"
                       valorCents={servicio.precioCents}
-                      onCambio={(precio) => actualizarServicio(servicio.id, { precioCents: precio })}
+                      onCambio={(precio) =>
+                        actualizarServicio(servicio.id, { precioCents: precio })
+                      }
                     />
                   </div>
                   <Boton variante="principal" onClick={() => setEditando(null)}>

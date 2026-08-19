@@ -20,10 +20,10 @@ export type ColorPdf = [number, number, number];
  * `temaPdf.test.ts` comprueba que no puedan separarse en silencio.
  */
 export const RESERVA: Record<keyof TemaPdf, string> = {
-  tinta: '#16191d',
-  tintaSuave: '#5a626d',
-  marca: '#1d4ed8',
-  linea: '#d6dae0',
+  tinta: '#1a1815',
+  tintaSuave: '#6b655c',
+  marca: '#1f4a3a',
+  linea: '#e3ded4',
 };
 
 const VARIABLES: Record<keyof TemaPdf, string> = {

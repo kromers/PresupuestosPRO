@@ -33,7 +33,7 @@ export function Perfil() {
           explicacion="Rellena esto una sola vez y todos tus presupuestos saldrán con tu marca. Hacen falta tu nombre y tu NIF para poder descargar un PDF; el resto es opcional. Se guarda solo según lo escribes, aquí en tu navegador."
         />
       ) : (
-        <p className="textoSecundario">
+        <p className="textoSecundario medida">
           Estos datos salen en la cabecera de todos tus presupuestos. Se guardan solos según los
           escribes, aquí en tu navegador: no viajan a ningún sitio.
         </p>
@@ -91,7 +91,7 @@ export function Perfil() {
             </Boton>
           </>
         ) : (
-          <p className="textoSecundario">
+          <p className="textoSecundario medida">
             Sin logo, el PDF se genera igualmente. Si lo añades, aparecerá arriba a la izquierda.
           </p>
         )}
@@ -113,7 +113,7 @@ export function Perfil() {
 
       <div className="tarjeta">
         <h2 className="tarjeta__titulo">Retención de IRPF</h2>
-        <p className="textoSecundario">
+        <p className="textoSecundario medida">
           Lo que elijas aquí es lo que traerá cada presupuesto nuevo. Siempre puedes cambiarlo en un
           presupuesto concreto sin tocar esta configuración.
         </p>

@@ -6,6 +6,7 @@ import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { DistintivoSituacion } from '../componentes/DistintivoSituacion';
 import { EstadoVacio } from '../componentes/EstadoVacio';
+import { Icono } from '../componentes/Icono';
 import { calcularTotales } from '../dominio/calculo';
 import { formatearEuros } from '../dominio/dinero';
 import { formatearFecha } from '../dominio/fechas';
@@ -119,19 +120,29 @@ export function ListaPresupuestos() {
   return (
     <>
       <div className="barraAcciones">
+        {/* Las cuatro acciones repartidas entre los tres niveles: la principal
+            rellena, las dos habituales con contorno y la de copia de seguridad
+            —la que menos se usa— en terciario (FR-018). */}
         <Boton variante="principal" onClick={nuevo}>
+          <Icono nombre="nuevo-presupuesto" />
           Nuevo presupuesto
         </Boton>
-        <Boton onClick={() => descargarCopia(estado, logo)}>Exportar copia de seguridad</Boton>
-        <Boton onClick={() => void exportarTodo()} disabled={exportando}>
+        <Boton
+          onClick={() => void exportarTodo()}
+          disabled={exportando}
+          trabajando={avance && `Preparando la copia… ${avance.hechos} de ${avance.total}`}
+        >
+          <Icono nombre="exportar-zip" />
           Exportar todo (.zip)
         </Boton>
-        <Boton onClick={() => entradaArchivo.current?.click()}>Importar copia</Boton>
-        {avance && (
-          <p className="barraAcciones__avance" role="status">
-            {`Preparando la copia… ${avance.hechos} de ${avance.total}`}
-          </p>
-        )}
+        <Boton onClick={() => entradaArchivo.current?.click()}>
+          <Icono nombre="importar-copia" />
+          Importar copia
+        </Boton>
+        <Boton variante="terciario" onClick={() => descargarCopia(estado, logo)}>
+          <Icono nombre="exportar-copia" />
+          Exportar copia de seguridad
+        </Boton>
         <input
           ref={entradaArchivo}
           type="file"
@@ -199,12 +210,19 @@ export function ListaPresupuestos() {
                 <DistintivoSituacion presupuesto={presupuesto} />
                 <div className="presupuestoFila__total">{formatearEuros(totales.totalCents)}</div>
                 <div className="presupuestoFila__acciones">
-                  <Boton onClick={() => navegar(`/presupuesto/${presupuesto.id}`)}>Abrir</Boton>
-                  <Boton onClick={() => duplicar(presupuesto.id)}>Duplicar</Boton>
+                  <Boton onClick={() => navegar(`/presupuesto/${presupuesto.id}`)}>
+                    <Icono nombre="abrir" />
+                    Abrir
+                  </Boton>
+                  <Boton variante="terciario" onClick={() => duplicar(presupuesto.id)}>
+                    <Icono nombre="duplicar" />
+                    Duplicar
+                  </Boton>
                   <Boton
                     variante="peligro"
                     onClick={() => eliminar(presupuesto.id, presupuesto.numero)}
                   >
+                    <Icono nombre="eliminar" />
                     Eliminar
                   </Boton>
                 </div>
