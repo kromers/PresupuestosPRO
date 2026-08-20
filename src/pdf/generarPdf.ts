@@ -104,9 +104,17 @@ function dibujarCabecera(doc: jsPDF, presupuesto: Presupuesto, logo: string, tem
   doc.setFont('helvetica', 'bold');
   doc.text('PRESUPUESTO', DERECHA, MARGEN + 7, { align: 'right' });
 
+  // El número en monoespaciada: deja de ser texto y pasa a leerse como un
+  // identificador, igual que en pantalla. `courier` es una de las catorce
+  // fuentes estándar del PDF, así que no se incrusta nada y la codificación
+  // WinAnsi no cambia (FR-010, D5 de research.md).
+  //
+  // El titular `PRESUPUESTO` se queda en `helvetica` a propósito: es una
+  // palabra, no un dato, y Courier a 20 puntos es demasiado pobre para
+  // encabezar el documento.
   doc.setTextColor(...tema.tintaSuave);
   doc.setFontSize(12);
-  doc.setFont('helvetica', 'normal');
+  doc.setFont('courier', 'bold');
   doc.text(presupuesto.numero, DERECHA, MARGEN + 14, { align: 'right' });
 
   // Filete de marca bajo el título: es lo que ata visualmente el documento con
@@ -175,9 +183,24 @@ function dibujarFechas(doc: jsPDF, presupuesto: Presupuesto, y: number, tema: Te
   const emision = formatearFecha(presupuesto.fechaEmision);
   const caducidad = formatearFecha(fechaCaducidad(presupuesto.fechaEmision));
 
+  // Rótulo en sans y fechas en monoespaciada, como en pantalla: la fecha es un
+  // dato comparable entre presupuestos.
   doc.setFontSize(10);
   doc.setTextColor(...tema.tintaSuave);
-  doc.text(`Fecha de emisión: ${emision}   Válido hasta: ${caducidad}`, MARGEN, y);
+  // Se avanza midiendo cada trozo en lugar de con posiciones fijas: con
+  // posiciones fijas, una fecha más ancha o un cambio de rótulo se solaparían.
+  let x = MARGEN;
+  const escribir = (texto: string, fuente: 'helvetica' | 'courier') => {
+    doc.setFont(fuente, 'normal');
+    doc.text(texto, x, y);
+    x += doc.getTextWidth(texto);
+  };
+
+  escribir('Fecha de emisión: ', 'helvetica');
+  escribir(emision, 'courier');
+  escribir('   Válido hasta: ', 'helvetica');
+  escribir(caducidad, 'courier');
+  doc.setFont('helvetica', 'normal');
 
   doc.setTextColor(...tema.tinta);
   return y + 8;
@@ -209,11 +232,13 @@ function dibujarTabla(doc: jsPDF, presupuesto: Presupuesto, y: number, tema: Tem
       halign: 'left',
       fontStyle: 'bold',
     },
+    // Descripción en sans; cantidad, precio e importe en monoespaciada, que es
+    // lo que hace que las columnas se lean alineadas de verdad (FR-010).
     columnStyles: {
       0: { cellWidth: 'auto' },
-      1: { cellWidth: 22, halign: 'right' },
-      2: { cellWidth: 32, halign: 'right' },
-      3: { cellWidth: 32, halign: 'right' },
+      1: { cellWidth: 24, halign: 'right', font: 'courier' },
+      2: { cellWidth: 34, halign: 'right', font: 'courier' },
+      3: { cellWidth: 34, halign: 'right', font: 'courier' },
     },
     // La cabecera se repite en cada página cuando la tabla se desborda.
     showHead: 'everyPage',
@@ -227,11 +252,14 @@ function dibujarTotales(doc: jsPDF, presupuesto: Presupuesto, yInicial: number, 
   const etiquetaX = DERECHA - 55;
   let y = yInicial;
 
+  // Rótulo en sans, importe en monoespaciada: los cuatro importes del bloque
+  // quedan alineados por su unidad, igual que en la lista de pantalla.
   const fila = (etiqueta: string, importe: string, destacada = false) => {
-    doc.setFont('helvetica', destacada ? 'bold' : 'normal');
     doc.setFontSize(destacada ? 12 : 10);
+    doc.setFont('helvetica', destacada ? 'bold' : 'normal');
     doc.setTextColor(...(destacada ? tema.tinta : tema.tintaSuave));
     doc.text(etiqueta, etiquetaX, y, { align: 'right' });
+    doc.setFont('courier', destacada ? 'bold' : 'normal');
     doc.setTextColor(...tema.tinta);
     doc.text(importe, DERECHA, y, { align: 'right' });
     y += destacada ? 8 : 6;

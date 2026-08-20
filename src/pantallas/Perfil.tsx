@@ -39,7 +39,7 @@ export function Perfil() {
         </p>
       )}
 
-      <div className="tarjeta">
+      <div className="tarjeta formulario">
         <h2 className="tarjeta__titulo">Tus datos</h2>
         <div className="rejilla rejilla--dos">
           <CampoTexto
@@ -80,7 +80,7 @@ export function Perfil() {
         />
       </div>
 
-      <div className="tarjeta">
+      <div className="tarjeta formulario">
         <h2 className="tarjeta__titulo">Tu logo</h2>
         {errorLogo && <Aviso mensajes={[errorLogo]} />}
         {logo ? (
@@ -111,7 +111,7 @@ export function Perfil() {
         </label>
       </div>
 
-      <div className="tarjeta">
+      <div className="tarjeta formulario">
         <h2 className="tarjeta__titulo">Retención de IRPF</h2>
         <p className="textoSecundario">
           Lo que elijas aquí es lo que traerá cada presupuesto nuevo. Siempre puedes cambiarlo en un

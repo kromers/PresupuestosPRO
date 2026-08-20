@@ -24,6 +24,9 @@ body {
    título de sección > texto corriente, con diferencia visible sin comparar uno
    al lado del otro. Una sola h1 por pantalla. */
 
+/* Los titulares se quedan en la sans: la monoespaciada es para los DATOS
+   comparables entre filas, no para el texto (FR-008, D6). La jerarquía la hacen
+   el tamaño y el peso. */
 h1,
 h2,
 h3 {
@@ -34,13 +37,23 @@ h3 {
 h1 {
   font-size: var(--texto-titulo);
   font-weight: var(--peso-fuerte);
+  letter-spacing: var(--tracking-titulo);
   color: var(--tinta);
+  margin-bottom: var(--espacio-7);
 }
 
 h2,
 h3 {
   font-size: var(--texto-seccion);
   font-weight: var(--peso-medio);
+}
+
+/* Todo dato comparable entre filas: identificador, fecha, importe, cantidad,
+   porcentaje y nombre de archivo. SIEMPRE con cifras tabulares, que es lo que
+   hace que dos importes de igual longitud ocupen el mismo ancho (FR-008). */
+.dato {
+  font-family: var(--familia-mono);
+  font-variant-numeric: tabular-nums;
 }
 
 a {
@@ -81,14 +94,16 @@ a {
   flex-direction: column;
 }
 
-/* Ancho máximo de 880px y los dos puntos de corte de pantallas.css son los que
-   la aplicación ya tenía: se conservan sin añadir ninguno nuevo (FR-027a). */
+/* El ancho es el MISMO aquí y en la barra de navegación (FR-016): con dos
+   anchos distintos, el rótulo «PresupuestosPro» saltaría de sitio al cambiar de
+   sección. Los dos puntos de corte de pantallas.css se conservan sin añadir
+   ninguno nuevo (FR-030). */
 .app__contenido {
   flex: 1;
   width: 100%;
-  max-width: 880px;
+  max-width: var(--ancho-contenido);
   margin: 0 auto;
-  padding: var(--espacio-4);
+  padding: var(--espacio-7) var(--espacio-4) var(--espacio-8);
   animation: aparecer var(--aparicion);
 }
 
@@ -105,10 +120,11 @@ a {
   }
 }
 
+/* La barra usa la superficie base y se separa del lienzo por luminosidad, no
+   por un borde: es la misma lógica que la tabla (FR-004, FR-005). */
 .cabecera {
   background: var(--papel);
-  border-bottom: 1px solid var(--borde);
-  box-shadow: 0 1px 3px var(--sombra);
+  box-shadow: var(--elevacion-1);
   position: sticky;
   top: 0;
   z-index: 10;
@@ -118,7 +134,7 @@ a {
    son 96px, el tope del FR-017a. Por eso el relleno vertical es de 4px y no
    más: el contenido tiene que seguir asomando bajo la barra. */
 .cabecera__interior {
-  max-width: 880px;
+  max-width: var(--ancho-contenido);
   margin: 0 auto;
   padding: var(--espacio-1) var(--espacio-4);
   display: flex;
@@ -167,21 +183,32 @@ a {
   color: var(--tinta);
 }
 
-/* El texto de la sección actual usa --papel a propósito: en tema claro es
-   blanco sobre azul oscuro (6,70:1) y en tema oscuro es gris oscuro sobre azul
-   claro (6,66:1). Los dos tokens se invierten juntos, así que una sola regla
-   cumple el contraste en ambos temas sin gastar un token más (FR-019). */
+/* Con TRES superficies el par marca/papel deja de invertirse solo, así que el
+   texto sobre la marca tiene su propio token: blanco en claro (5,48:1) y color
+   de lienzo en oscuro (7,72:1). */
 .navegacion__enlace--activo {
   background: var(--marca);
-  color: var(--papel);
+  color: var(--tinta-sobre-marca);
+}
+
+.navegacion__enlace:active {
+  background: var(--superficie-alta);
 }
 
 /* ---------- Botones ---------- */
 
+/**
+ * Tres niveles, no dos (FR-020).
+ *
+ * Cuatro botones seguidos con el mismo tratamiento obligan a leer las cuatro
+ * etiquetas para saber cuál es cuál. Con tres niveles —relleno, contorno y solo
+ * texto— la importancia se ve antes de leer.
+ */
 .boton {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  gap: var(--espacio-2);
   min-height: var(--toque);
   padding: 0 var(--espacio-4);
   border-radius: var(--radio);
@@ -202,6 +229,12 @@ a {
   color: var(--marca);
 }
 
+/* Estado pulsado: hasta ahora no existía ninguno, así que la interfaz no
+   acusaba la pulsación y parecía una maqueta (FR-022). */
+.boton:active:not(:disabled) {
+  background: var(--superficie-alta);
+}
+
 .boton:disabled {
   opacity: 0.5;
   cursor: not-allowed;
@@ -210,17 +243,47 @@ a {
 .boton--principal {
   background: var(--marca);
   border-color: var(--marca);
-  color: var(--papel);
+  color: var(--tinta-sobre-marca);
   font-weight: var(--peso-medio);
 }
 
 .boton--principal:hover:not(:disabled) {
   background: var(--marca-oscura);
   border-color: var(--marca-oscura);
-  color: var(--papel);
+  color: var(--tinta-sobre-marca);
 }
 
+.boton--principal:active:not(:disabled) {
+  background: var(--marca-oscura);
+}
+
+/* Nivel terciario: ni fondo ni contorno. Donde viven las acciones que existen
+   pero no compiten. */
+.boton--terciario {
+  border-color: transparent;
+  background: transparent;
+  color: var(--tinta-suave);
+}
+
+.boton--terciario:active:not(:disabled) {
+  background: var(--superficie-alta);
+}
+
+/**
+ * Eliminar (FR-021).
+ *
+ * En reposo NO va en rojo: gastar la única señal de peligro del sistema antes de
+ * que el usuario haya hecho nada la deja sin valor. El color aparece cuando se
+ * acerca, que es cuando significa algo.
+ */
 .boton--peligro {
+  border-color: transparent;
+  background: transparent;
+  color: var(--tinta-suave);
+}
+
+.boton--peligro:hover:not(:disabled),
+.boton--peligro:focus-visible:not(:disabled) {
   color: var(--peligro);
   border-color: var(--peligro);
 }
@@ -228,6 +291,13 @@ a {
 .boton--plano {
   border-color: transparent;
   background: transparent;
+}
+
+/* Los iconos acompañan al rótulo, nunca lo sustituyen (FR-025). Heredan el
+   color del texto, así que no gastan ningún token de la paleta. */
+.icono {
+  flex: none;
+  vertical-align: -0.15em;
 }
 
 /* ---------- Campos ----------
@@ -268,6 +338,17 @@ a {
 
 .campo__control:hover {
   border-color: var(--marca);
+}
+
+.campo__control:focus {
+  border-color: var(--marca);
+}
+
+/* La columna de campos se limita por dentro del ancho de contenido (FR-017): un
+   campo de texto de 1000px es incómodo de leer y de rellenar por mucho ancho que
+   haya disponible. */
+.formulario {
+  max-width: var(--ancho-formulario);
 }
 
 /* El campo con error se distingue por su borde Y por el mensaje que lleva
@@ -326,6 +407,9 @@ a {
 }
 
 .aviso__titulo {
+  display: flex;
+  align-items: center;
+  gap: var(--espacio-2);
   margin: 0 0 var(--espacio-1);
   font-weight: var(--peso-medio);
 }
@@ -341,7 +425,7 @@ a {
   background: var(--papel);
   border: 1px dashed var(--borde);
   border-radius: var(--radio);
-  padding: var(--espacio-6) var(--espacio-4);
+  padding: var(--espacio-7) var(--espacio-5);
   text-align: center;
 }
 

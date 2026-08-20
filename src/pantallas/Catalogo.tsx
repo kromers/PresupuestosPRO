@@ -39,7 +39,7 @@ export function Catalogo() {
         presupuesto los añades de un toque en vez de reescribirlos.
       </p>
 
-      <div className="tarjeta">
+      <div className="tarjeta formulario">
         <h2 className="tarjeta__titulo">Añadir un servicio</h2>
         <div className="rejilla rejilla--dos">
           {/* El error va pegado a su campo, no como bloque suelto arriba: así
@@ -89,7 +89,9 @@ export function Catalogo() {
                     <CampoImporte
                       etiqueta="Precio (editando)"
                       valorCents={servicio.precioCents}
-                      onCambio={(precio) => actualizarServicio(servicio.id, { precioCents: precio })}
+                      onCambio={(precio) =>
+                        actualizarServicio(servicio.id, { precioCents: precio })
+                      }
                     />
                   </div>
                   <Boton variante="principal" onClick={() => setEditando(null)}>

@@ -6,6 +6,7 @@ import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
 import { DistintivoSituacion } from '../componentes/DistintivoSituacion';
 import { EstadoVacio } from '../componentes/EstadoVacio';
+import { Icono } from '../componentes/Icono';
 import { calcularTotales } from '../dominio/calculo';
 import { formatearEuros } from '../dominio/dinero';
 import { formatearFecha } from '../dominio/fechas';
@@ -119,19 +120,27 @@ export function ListaPresupuestos() {
   return (
     <>
       <div className="barraAcciones">
+        {/* Las cuatro acciones repartidas entre los tres niveles (FR-020). */}
         <Boton variante="principal" onClick={nuevo}>
+          <Icono nombre="nuevo-presupuesto" />
           Nuevo presupuesto
         </Boton>
-        <Boton onClick={() => descargarCopia(estado, logo)}>Exportar copia de seguridad</Boton>
-        <Boton onClick={() => void exportarTodo()} disabled={exportando}>
+        <Boton
+          onClick={() => void exportarTodo()}
+          disabled={exportando}
+          trabajando={avance && `Preparando la copia… ${avance.hechos} de ${avance.total}`}
+        >
+          <Icono nombre="exportar-zip" />
           Exportar todo (.zip)
         </Boton>
-        <Boton onClick={() => entradaArchivo.current?.click()}>Importar copia</Boton>
-        {avance && (
-          <p className="barraAcciones__avance" role="status">
-            {`Preparando la copia… ${avance.hechos} de ${avance.total}`}
-          </p>
-        )}
+        <Boton onClick={() => entradaArchivo.current?.click()}>
+          <Icono nombre="importar-copia" />
+          Importar copia
+        </Boton>
+        <Boton variante="terciario" onClick={() => descargarCopia(estado, logo)}>
+          <Icono nombre="exportar-copia" />
+          Exportar copia de seguridad
+        </Boton>
         <input
           ref={entradaArchivo}
           type="file"
@@ -183,12 +192,24 @@ export function ListaPresupuestos() {
         />
       ) : (
         <ul className="listaPresupuestos">
+          {/* Cabecera de columnas: se distingue de las filas por su fondo, no
+              solo por el peso (FR-015). Es decorativa —cada fila ya se explica
+              sola— así que no la lee el lector de pantalla. En móvil no se
+              muestra: las filas se apilan. */}
+          <li className="listaPresupuestos__cabecera" aria-hidden="true">
+            <span>Número</span>
+            <span>Cliente</span>
+            <span>Situación</span>
+            <span>Total</span>
+            <span />
+          </li>
           {presupuestos.map((presupuesto) => {
             const totales = calcularTotales(presupuesto);
             return (
+              /* Cinco hijos directos, uno por columna de la rejilla. */
               <li className="presupuestoFila" key={presupuesto.id}>
+                <span className="presupuestoFila__numero">{presupuesto.numero}</span>
                 <div className="presupuestoFila__datos">
-                  <span className="presupuestoFila__numero">{presupuesto.numero}</span>{' '}
                   <span className="presupuestoFila__cliente">
                     {presupuesto.cliente.nombre || 'Sin cliente todavía'}
                   </span>
@@ -199,12 +220,19 @@ export function ListaPresupuestos() {
                 <DistintivoSituacion presupuesto={presupuesto} />
                 <div className="presupuestoFila__total">{formatearEuros(totales.totalCents)}</div>
                 <div className="presupuestoFila__acciones">
-                  <Boton onClick={() => navegar(`/presupuesto/${presupuesto.id}`)}>Abrir</Boton>
-                  <Boton onClick={() => duplicar(presupuesto.id)}>Duplicar</Boton>
+                  <Boton onClick={() => navegar(`/presupuesto/${presupuesto.id}`)}>
+                    <Icono nombre="abrir" />
+                    Abrir
+                  </Boton>
+                  <Boton variante="terciario" onClick={() => duplicar(presupuesto.id)}>
+                    <Icono nombre="duplicar" />
+                    Duplicar
+                  </Boton>
                   <Boton
                     variante="peligro"
                     onClick={() => eliminar(presupuesto.id, presupuesto.numero)}
                   >
+                    <Icono nombre="eliminar" />
                     Eliminar
                   </Boton>
                 </div>

@@ -4,100 +4,150 @@
  *
  * `base.css` y `pantallas.css` solo consumen estas variables; `src/pdf/temaPdf.ts`
  * lee de aquí las suyas. Buscar `#`, `rgb(` o `hsl(` en cualquier otro archivo de
- * estilos o en `src/pdf/*.ts` debe dar cero resultados (FR-018, SC-004).
+ * estilos o en `src/pdf/*.ts` debe dar cero resultados (FR-001, SC-023).
  *
- * Contrato: specs/002-index-y-rediseno-visual/contracts/sistema-visual.md
+ * Dirección visual «Terminal» (spec 005): oscuro nativo con tres niveles de
+ * superficie, monoespaciada para todo lo que sea un dato, densidad alta.
+ *
+ * Contrato: specs/005-direccion-terminal/contracts/sistema-visual.md
  */
 
 :root {
-  /* ---------- Paleta de pantalla — tema claro (doce, el máximo del FR-019) ---------- */
-  --fondo: #f4f5f7;
+  /* ---------- Paleta de pantalla — tema claro (trece, el tope del FR-003) ----------
+     Es una CONVERSIÓN del tema oscuro, no un diseño propio (D7): cumple los
+     mismos listones de contraste, pero esta dirección se diseña en oscuro.
+
+     Los valores van en minúscula a propósito: `temaPdf.test.ts` compara el texto
+     declarado aquí contra el mapa RESERVA carácter a carácter. */
+  --fondo: #f7f8f9;
   --papel: #ffffff;
-  --tinta: #16191d;
-  --tinta-suave: #5a626d;
-  --marca: #1d4ed8;
-  --marca-oscura: #1a3fae;
-  --borde: #d6dae0;
+  --superficie-alta: #eef0f3;
+  --tinta: #0e0f12;
+  --tinta-suave: #5c636d;
+  --marca: #2f5fe0;
+  --marca-oscura: #1f44a8;
+  --borde: #e1e4e8;
   --borde-campo: #767e88;
-  --peligro: #b42318;
+  --peligro: #c0322f;
   --vigente: #0a7c53;
   --caducado: #8a5a00;
-  --sombra: rgb(0 0 0 / 8%);
+  --sombra: rgb(14 15 18 / 10%);
 
-  /* ---------- Paleta del PDF (FR-019a) ----------
+  /* Texto de la acción principal. En claro es blanco sobre el azul (5,48:1); en
+     oscuro se invierte a color de lienzo sobre el azul claro (7,72:1). Con TRES
+     superficies el par deja de invertirse solo, así que se declara aparte. */
+  --tinta-sobre-marca: #ffffff;
+
+  /* ---------- Paleta del PDF (FR-003) ----------
      Van FUERA del bloque de tema oscuro a propósito: el documento se imprime y
      se envía, así que sale siempre en claro por más que el aparato del
-     freelancer esté en oscuro (FR-030a). `temaPdf.ts` las lee con
-     getComputedStyle y obtiene siempre estos valores. */
-  --pdf-tinta: #16191d;
-  --pdf-tinta-suave: #5a626d;
-  --pdf-marca: #1d4ed8;
-  --pdf-linea: #d6dae0;
+     freelancer esté en oscuro (FR-034). En esta dirección conviene subrayarlo:
+     la pantalla es oscura, el documento no. */
+  --pdf-tinta: #0e0f12;
+  --pdf-tinta-suave: #5c636d;
+  --pdf-marca: #2f5fe0;
+  --pdf-linea: #e1e4e8;
 
-  /* ---------- Tipografía: cinco tamaños, tres grosores (FR-020) ---------- */
-  --texto-titulo: 1.5rem; /* 24px — título de página */
-  --texto-destacado: 1.375rem; /* 22px — total a pagar */
-  --texto-seccion: 1.125rem; /* 18px — títulos de sección y de tarjeta */
-  --texto-base: 1rem; /* 16px — texto corriente, campos, botones */
-  --texto-menor: 0.875rem; /* 14px — etiquetas, metadatos, ayuda, distintivos */
+  /* ---------- Tipografía: dos familias, cinco tamaños, tres grosores ----------
+     Ninguna se incrusta: las dos salen del aparato (FR-006). La monoespaciada es
+     para los DATOS COMPARABLES entre filas —identificadores, fechas, importes—,
+     no para todo número que aparezca (FR-008, D4, D6). */
+  --familia-mono: ui-monospace, 'Cascadia Code', 'SF Mono', Consolas, 'Liberation Mono', monospace;
+  --familia: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  --texto-titulo: 1.75rem; /* 28px — título de página */
+  --texto-destacado: 1.25rem; /* 20px — total a pagar y cifras del resumen */
+  --texto-seccion: 1.125rem; /* 18px — títulos de sección */
+  --texto-base: 1rem; /* 16px — texto corriente, botones y SIEMPRE los campos */
+  --texto-menor: 0.8125rem; /* 13px — metadatos y cabeceras, NUNCA un campo */
 
   --peso-normal: 400;
-  --peso-medio: 600;
+  /* 500 en lugar del 600 de la spec 002: con densidad alta el 600 emborrona la
+     monoespaciada en pantallas sin escalado. */
+  --peso-medio: 500;
   --peso-fuerte: 700;
 
-  /* Tipografías ya presentes en el aparato: no se incrusta ningún archivo de
-     fuente (FR-020a, SC-005a). */
-  --familia:
-    system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --tracking-titulo: -0.02em;
 
-  /* ---------- Espaciado, radios y zona pulsable (FR-021) ---------- */
+  /* ---------- Espaciado (FR-018) ----------
+     Ocho pasos. Los cuatro primeros para el INTERIOR de un componente; los
+     cuatro últimos, entre secciones. Esta dirección usa los mayores con
+     moderación: la densidad es su carácter. */
   --espacio-1: 4px;
   --espacio-2: 8px;
   --espacio-3: 12px;
   --espacio-4: 16px;
   --espacio-5: 24px;
   --espacio-6: 32px;
+  --espacio-7: 40px;
+  --espacio-8: 56px;
 
-  --radio: 8px;
+  /* ---------- Ancho (FR-016, FR-017) ----------
+     El MISMO en las cinco pantallas y en la barra de navegación, para que el
+     rótulo del producto no salte al cambiar de sección. Dentro de él, la columna
+     de campos se limita: un campo de texto de 1000px es incómodo de leer y de
+     rellenar por mucho ancho que haya disponible. */
+  --ancho-contenido: 1120px;
+  --ancho-formulario: 560px;
+
+  /* ---------- Forma ---------- */
+  --radio: 6px;
   --radio-menor: 4px;
 
-  /* Mínimo de alto de botones, enlaces de navegación y campos (FR-027, SC-008). */
+  /* ---------- Elevación (FR-005) ----------
+     En tema oscuro la elevación percibida la produce el salto de superficie, NO
+     la sombra: sobre un lienzo casi negro una sombra negra no se ve. Estas dos
+     trabajan de verdad en el tema claro. */
+  --elevacion-1: 0 1px 2px var(--sombra);
+  --elevacion-2: 0 4px 12px var(--sombra);
+
+  /* Mínimo de alto de botones, enlaces de navegación y campos (FR-030). La
+     densidad se gana estrechando los huecos entre filas, nunca esto. */
   --toque: 44px;
 
-  /* ---------- Movimiento (FR-021a) ----------
-     Tope de 200 ms: por encima, la interfaz se percibe lenta al pulsar. */
-  --transicion: 150ms ease;
+  /* ---------- Movimiento ----------
+     100ms en vez de los 150 de la spec 002: la sensación de instantaneidad forma
+     parte del carácter de esta dirección. El tope de 200ms no cambia. */
+  --transicion: 100ms ease;
   --aparicion: 200ms ease-out;
 }
 
-/* ---------- Paleta de pantalla — tema oscuro ----------
-   Se adapta a la preferencia del aparato; no hay selector propio (FR-028c).
-   Solo se redefine el color: tipografía, espaciado, radios y movimiento son
-   comunes a los dos temas. Los tokens --pdf-* NO se tocan aquí. */
+/* ---------- Paleta de pantalla — tema oscuro, el principal ----------
+   Se adapta a la preferencia del aparato; no hay selector propio (FR-032).
+
+   Los TRES niveles de superficie son la apuesta de esta dirección y el motivo
+   del decimotercer color. Se separan 1,16:1 (lienzo→superficie), 1,23:1
+   (superficie→alta) y 1,43:1 (extremos), por encima del listón del FR-004.
+
+   Los valores que proponía la pre-especificación daban 1,08 y 1,10 —menos que el
+   diseño que se quiere sustituir— y subirlos obligó a rehacer tres colores de
+   texto que caían por debajo de AA sobre la superficie alta (D1, D2). */
 @media (prefers-color-scheme: dark) {
   :root {
-    --fondo: #14171a;
-    --papel: #1e2227;
-    --tinta: #f2f4f6;
-    --tinta-suave: #b0b8c2;
-    --marca: #7aa5ff;
-    --marca-oscura: #a3c0ff;
-    --borde: #333a42;
-    --borde-campo: #737d8a;
-    --peligro: #ff9d94;
-    --vigente: #5fd0a0;
-    --caducado: #e0b35c;
-    --sombra: rgb(0 0 0 / 32%);
+    --fondo: #0e0f12;
+    --papel: #1d1f25;
+    --superficie-alta: #2b2f37;
+    --tinta: #e6e8eb;
+    --tinta-suave: #9aa0aa;
+    --marca: #7ba2ff;
+    --marca-oscura: #a8c2ff;
+    --borde: #383d46;
+    --borde-campo: #767e84;
+    --peligro: #f4767a;
+    --vigente: #3fb27f;
+    --caducado: #e0a34a;
+    --sombra: rgb(0 0 0 / 50%);
+
+    /* Texto oscuro sobre el azul claro: 7,72:1. */
+    --tinta-sobre-marca: #0e0f12;
   }
 }
 
 /**
- * Movimiento reducido (FR-029e, SC-011c).
+ * Movimiento reducido (FR-031).
  *
  * Va aquí, en el mismo archivo que declara las duraciones, para que nunca pueda
- * existir una animación sin su interruptor. La supresión es total: ningún
- * elemento conserva movimiento residual y la aplicación sigue siendo
- * plenamente utilizable sin él.
+ * existir una animación sin su interruptor. La supresión es total.
  */
 @media (prefers-reduced-motion: reduce) {
   *,

@@ -4,13 +4,13 @@
 
    Ningún valor suelto: color, tamaño, espaciado y duración salen de tema.css. */
 
+/* Quien dibuja la tarjeta es la superficie, no un borde de 1px: en tema oscuro
+   el borde es casi invisible y la sombra sobre fondo negro no existe (FR-005). */
 .tarjeta {
   background: var(--papel);
-  border: 1px solid var(--borde);
   border-radius: var(--radio);
-  padding: var(--espacio-4);
-  margin-bottom: var(--espacio-4);
-  box-shadow: 0 1px 2px var(--sombra);
+  padding: var(--espacio-5);
+  margin-bottom: var(--espacio-6);
 }
 
 .tarjeta__titulo {
@@ -92,28 +92,34 @@
 .acceso {
   display: block;
   min-height: var(--toque);
-  padding: var(--espacio-3) var(--espacio-4);
+  padding: var(--espacio-4);
   background: var(--papel);
-  border: 1px solid var(--borde);
   border-radius: var(--radio);
   color: var(--tinta);
   text-decoration: none;
-  box-shadow: 0 1px 2px var(--sombra);
-  transition:
-    border-color var(--transicion),
-    background-color var(--transicion);
+  transition: background-color var(--transicion);
 }
 
 .acceso:hover {
-  border-color: var(--marca);
-  background: var(--fondo);
+  background: var(--superficie-alta);
 }
 
+.acceso:active {
+  background: var(--papel);
+}
+
+.acceso__icono {
+  display: block;
+  color: var(--tinta-suave);
+  margin-bottom: var(--espacio-2);
+}
+
+/* Deja de ir en color: el azul queda reservado a los tres sitios del FR-011. */
 .acceso__titulo {
   display: block;
   font-size: var(--texto-base);
   font-weight: var(--peso-medio);
-  color: var(--marca);
+  color: var(--tinta);
 }
 
 .acceso__descripcion {
@@ -139,10 +145,20 @@
   flex-direction: column;
 }
 
+/* En SANS, no en monoespaciada (D6): son cifras de negocio sueltas, no datos
+   comparables entre filas. En mono a 20px se leerían como código, que es justo
+   el reproche que se le hace a esta dirección. Tabulares sí, para que no bailen
+   al cambiar de valor. */
 .resumen__cifra {
   font-size: var(--texto-destacado);
   font-weight: var(--peso-fuerte);
   font-variant-numeric: tabular-nums;
+}
+
+/* Un cero no lleva color de estado: pintado de ámbar llama tanto como un dato
+   real, y no lo es (FR-012). */
+.resumen__cifra--cero {
+  color: var(--tinta);
 }
 
 .resumen__cifra--vigente {
@@ -163,47 +179,82 @@
 /* El color diferencia y el texto explica: el rótulo va siempre escrito
    (SC-011). El borde usa el mismo color que el texto, así que cumple el listón
    de 3:1 de los bordes de control por construcción (FR-028b). */
+/* Punto de color más rótulo, en vez de contorno del color del estado (FR-024).
+   El color diferencia y el texto explica: el rótulo va siempre escrito. */
 .distintivo {
   display: inline-flex;
   align-items: center;
-  padding: var(--espacio-1) var(--espacio-2);
-  border: 1px solid;
+  gap: var(--espacio-2);
   border-radius: var(--radio-menor);
   font-size: var(--texto-menor);
   font-weight: var(--peso-medio);
+  color: var(--tinta-suave);
   white-space: nowrap;
 }
 
-.distintivo--vigente {
-  color: var(--vigente);
-  border-color: var(--vigente);
+.distintivo__punto {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentcolor;
+  flex: none;
 }
 
-.distintivo--caducado {
+.distintivo--vigente .distintivo__punto {
+  color: var(--vigente);
+}
+
+.distintivo--caducado .distintivo__punto {
   color: var(--caducado);
-  border-color: var(--caducado);
 }
 
 /* ---------- Lista de presupuestos ---------- */
 
+/**
+ * La lista se lee como una tabla, pero SIGUE SIENDO una lista (D3).
+ *
+ * El marcado se queda en `ul`/`li` y las columnas las hace una rejilla, igual
+ * que `.lineas__cabecera` ya hace en el editor. Una `<table>` real obligaría a
+ * rehacer el replegado a 360px y sería peor de recorrer con teclado, porque las
+ * celdas contienen botones.
+ *
+ * Entre filas hay un filete, no un hueco: así se gana la densidad sin encoger
+ * ninguna zona pulsable (FR-014, FR-019).
+ */
 .listaPresupuestos {
   list-style: none;
   margin: 0;
   padding: 0;
-  display: grid;
-  gap: var(--espacio-2);
+  background: var(--papel);
+  border-radius: var(--radio);
+  overflow: hidden;
 }
 
 .presupuestoFila {
-  background: var(--papel);
-  border: 1px solid var(--borde);
-  border-radius: var(--radio);
   padding: var(--espacio-3) var(--espacio-4);
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--espacio-2);
-  box-shadow: 0 1px 2px var(--sombra);
+  gap: var(--espacio-3);
+  border-top: 1px solid var(--borde);
+  transition: background-color var(--transicion);
+}
+
+/* Las filas no llevan radio: son filas de tabla, no tarjetas (FR-014). */
+.presupuestoFila:first-child {
+  border-top: 0;
+}
+
+/* La fila entera reacciona subiendo al tercer nivel de superficie. En tema
+   oscuro es esto —y no la sombra— lo que produce la elevación (FR-005). */
+.presupuestoFila:hover {
+  background: var(--superficie-alta);
+}
+
+/* Cabecera de columnas: se distingue de las filas POR SU FONDO, además de por
+   peso y color (FR-015). Desaparece en móvil, donde las filas se apilan. */
+.listaPresupuestos__cabecera {
+  display: none;
 }
 
 .presupuestoFila__datos {
@@ -211,9 +262,13 @@
   min-width: 0;
 }
 
+/* Deja el color de marca (FR-011) y se distingue por familia: es un
+   identificador, y la monoespaciada lo dice sin gastar el azul. */
 .presupuestoFila__numero {
-  font-weight: var(--peso-fuerte);
-  color: var(--marca);
+  font-family: var(--familia-mono);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--peso-medio);
+  color: var(--tinta);
 }
 
 /* Texto escrito por el freelancer: se parte en las líneas que haga falta y la
@@ -223,8 +278,13 @@
   overflow-wrap: anywhere;
 }
 
+/* La fecha es un dato comparable entre filas: va en monoespaciada. El nombre
+   del cliente NO (D4): la alineación la da la rejilla, y la mono es un 10-15%
+   más ancha, así que le robaría sitio a las columnas de datos. */
 .presupuestoFila__meta {
   display: block;
+  font-family: var(--familia-mono);
+  font-variant-numeric: tabular-nums;
   color: var(--tinta-suave);
   font-size: var(--texto-menor);
 }
@@ -232,8 +292,9 @@
 /* `nowrap` aquí es un importe generado, no texto del usuario: partir
    «1.234,56 €» a mitad no ocultaría nada pero se leería mal. */
 .presupuestoFila__total {
-  font-weight: var(--peso-fuerte);
+  font-family: var(--familia-mono);
   font-variant-numeric: tabular-nums;
+  font-weight: var(--peso-medio);
   white-space: nowrap;
   margin-left: auto;
 }
@@ -242,6 +303,42 @@
   display: flex;
   gap: var(--espacio-1);
   flex-wrap: wrap;
+}
+
+/**
+ * A partir de 720px la lista adopta columnas fijas y aparece su cabecera.
+ *
+ * Es el punto de corte que la aplicación ya tenía: no se añade ninguno nuevo
+ * (FR-030). Por debajo, cada fila se apila como hasta ahora.
+ */
+@media (min-width: 720px) {
+  .listaPresupuestos__cabecera,
+  .presupuestoFila {
+    display: grid;
+    grid-template-columns: 120px 1fr 130px 130px auto;
+    align-items: center;
+    gap: var(--espacio-4);
+  }
+
+  .listaPresupuestos__cabecera {
+    background: var(--superficie-alta);
+    padding: var(--espacio-2) var(--espacio-4);
+    font-size: var(--texto-menor);
+    font-weight: var(--peso-medio);
+    color: var(--tinta-suave);
+  }
+
+  /* El rótulo del importe se alinea con los importes de las filas. */
+  .listaPresupuestos__cabecera span:nth-child(4) {
+    text-align: right;
+  }
+
+  /* Cinco hijos directos, uno por columna: el marcado de la fila se reordenó
+     para que la rejilla no necesite trucos de colocación. */
+  .presupuestoFila__total {
+    text-align: right;
+    margin-left: 0;
+  }
 }
 
 /* ---------- Ficha del presupuesto ---------- */
@@ -348,10 +445,18 @@
 /* El total a pagar destaca por tamaño Y por grosor a la vez, y va precedido de
    un filete que lo separa de los importes anteriores (FR-025). Es el importe
    más grande de la pantalla y el único con el grosor más fuerte de su bloque. */
+/* El bloque de totales usa el tercer nivel de superficie, igual que la cabecera
+   de la tabla: son los dos sitios de la aplicación que resumen una tabla. */
+.totales {
+  background: var(--superficie-alta);
+  border-radius: var(--radio);
+  padding: var(--espacio-4);
+}
+
 .totales__fila--total {
-  border-top: 2px solid var(--borde);
-  margin-top: var(--espacio-2);
-  padding-top: var(--espacio-2);
+  border-top: 1px solid var(--borde);
+  margin-top: var(--espacio-3);
+  padding-top: var(--espacio-3);
   font-size: var(--texto-destacado);
   font-weight: var(--peso-fuerte);
 }

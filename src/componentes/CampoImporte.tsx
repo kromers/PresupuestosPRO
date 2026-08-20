@@ -1,5 +1,10 @@
 import { useEffect, useId, useState } from 'react';
-import { centimosAEuros, formatearCantidad, parsearCantidad, parsearImporte } from '../dominio/dinero';
+import {
+  centimosAEuros,
+  formatearCantidad,
+  parsearCantidad,
+  parsearImporte,
+} from '../dominio/dinero';
 
 interface PropsImporte {
   etiqueta: string;

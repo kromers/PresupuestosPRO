@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { useAlmacen } from '../almacen/AlmacenContexto';
 import { Aviso } from '../componentes/Aviso';
 import { Boton } from '../componentes/Boton';
+import { Icono } from '../componentes/Icono';
 import { DistintivoSituacion } from '../componentes/DistintivoSituacion';
 import { CampoCantidad, CampoImporte } from '../componentes/CampoImporte';
 import { CampoTexto } from '../componentes/CampoTexto';
@@ -33,10 +34,7 @@ export function EditorPresupuesto() {
 
   const presupuesto = estado.presupuestos.find((p) => p.id === id);
 
-  const totales = useMemo(
-    () => (presupuesto ? calcularTotales(presupuesto) : null),
-    [presupuesto],
-  );
+  const totales = useMemo(() => (presupuesto ? calcularTotales(presupuesto) : null), [presupuesto]);
 
   if (!presupuesto || !totales) {
     return (
@@ -149,37 +147,38 @@ export function EditorPresupuesto() {
                 const esDeCantidad = error?.startsWith('La cantidad') ?? false;
 
                 return (
-                <div className="linea" key={linea.id}>
-                  <CampoTexto
-                    etiqueta="Descripción"
-                    valor={linea.descripcion}
-                    error={esDeCantidad ? null : error}
-                    onCambio={(descripcion) => cambiarLinea(linea.id, { descripcion })}
-                  />
-                  <CampoCantidad
-                    etiqueta="Cantidad"
-                    valor={linea.cantidad}
-                    error={esDeCantidad ? error : null}
-                    onCambio={(cantidad) => cambiarLinea(linea.id, { cantidad })}
-                  />
-                  <CampoImporte
-                    etiqueta="Precio unitario"
-                    valorCents={linea.precioUnitarioCents}
-                    onCambio={(precioUnitarioCents) =>
-                      cambiarLinea(linea.id, { precioUnitarioCents })
-                    }
-                  />
-                  <div className="linea__importe">{formatearEuros(importeLineaCents(linea))}</div>
-                  <div className="linea__acciones">
-                    <Boton
-                      variante="peligro"
-                      onClick={() => eliminarLinea(linea.id)}
-                      aria-label={`Eliminar ${linea.descripcion || 'la línea'}`}
-                    >
-                      Borrar
-                    </Boton>
+                  <div className="linea" key={linea.id}>
+                    <CampoTexto
+                      etiqueta="Descripción"
+                      valor={linea.descripcion}
+                      error={esDeCantidad ? null : error}
+                      onCambio={(descripcion) => cambiarLinea(linea.id, { descripcion })}
+                    />
+                    <CampoCantidad
+                      etiqueta="Cantidad"
+                      valor={linea.cantidad}
+                      error={esDeCantidad ? error : null}
+                      onCambio={(cantidad) => cambiarLinea(linea.id, { cantidad })}
+                    />
+                    <CampoImporte
+                      etiqueta="Precio unitario"
+                      valorCents={linea.precioUnitarioCents}
+                      onCambio={(precioUnitarioCents) =>
+                        cambiarLinea(linea.id, { precioUnitarioCents })
+                      }
+                    />
+                    <div className="linea__importe">{formatearEuros(importeLineaCents(linea))}</div>
+                    <div className="linea__acciones">
+                      <Boton
+                        variante="peligro"
+                        onClick={() => eliminarLinea(linea.id)}
+                        aria-label={`Eliminar ${linea.descripcion || 'la línea'}`}
+                      >
+                        <Icono nombre="eliminar" />
+                        Borrar
+                      </Boton>
+                    </div>
                   </div>
-                </div>
                 );
               })}
             </div>
@@ -187,7 +186,10 @@ export function EditorPresupuesto() {
         )}
 
         <div className="barraAcciones" style={{ marginTop: 'var(--espacio-4)' }}>
-          <Boton onClick={() => anadirLinea()}>Añadir concepto</Boton>
+          <Boton onClick={() => anadirLinea()}>
+            <Icono nombre="anadir-linea" />
+            Añadir concepto
+          </Boton>
           {estado.catalogo.length > 0 && (
             <AnadirDesdeCatalogo
               catalogo={estado.catalogo}
@@ -202,7 +204,10 @@ export function EditorPresupuesto() {
         </div>
       </div>
 
-      <Impuestos presupuesto={presupuesto} onCambio={(cambios) => actualizarPresupuesto(presupuesto.id, cambios)} />
+      <Impuestos
+        presupuesto={presupuesto}
+        onCambio={(cambios) => actualizarPresupuesto(presupuesto.id, cambios)}
+      />
 
       <div className="tarjeta">
         <h2 className="tarjeta__titulo">Totales</h2>
@@ -234,8 +239,13 @@ export function EditorPresupuesto() {
       )}
 
       <div className="barraAcciones barraAcciones--fin">
-        <Boton variante="principal" onClick={descargarPdf} disabled={generando}>
-          {generando ? 'Generando…' : 'Descargar PDF'}
+        <Boton
+          variante="principal"
+          onClick={descargarPdf}
+          trabajando={generando ? 'Generando…' : null}
+        >
+          <Icono nombre="descargar-pdf" />
+          Descargar PDF
         </Boton>
       </div>
     </>
